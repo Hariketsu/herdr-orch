@@ -14,8 +14,8 @@ Different models have distinct strengths, cost profiles, and failure modes:
 
 `herdr-orch` captures the practical discipline needed to route work across these profiles reliably without duplicating `herdr-core`'s own CLI documentation:
 
-- **Clear delegation threshold & model routing**: delegate bounded modules, reverse-TDD test authoring, large-repo triage, complex conflict resolution, and independent reviews to the right tier; keep small edits, top-level alignment, UI craft, and human-facing writing with the coordinator.
-- **Verified briefs & escape hatches**: verify code facts before briefing, specify full verification commands, pin file scope to prevent rabbit-hole refactors, and explicitly allow workers to abort and report `blocked` on scope/guard conflicts.
+- **Clear delegation threshold & model routing**: delegate bounded modules (backend, algorithm, or settled UI/frontend), reverse-TDD test authoring, large-repo triage, complex conflict resolution, and independent reviews to the right tier; keep small edits, top-level alignment, visual/design direction and final visual review, and human-facing writing with the coordinator.
+- **Verified briefs & escape hatches**: verify current code and upstream facts before briefing (without silently dispatching against stale local copies), specify full verification commands and worktree environment limits, pin file scope to prevent rabbit-hole refactors, and explicitly allow workers to abort and report `blocked` on scope/guard conflicts.
 - **Workspace & sandbox isolation**: read-only sandboxes for pure audits; isolated `git worktree` branches for coding, rebasing, and merge experiments.
 - **Independent verification & circuit breaker**: read real core diffs for both scope creep and engineering maintainability (not just `--stat` and green tests), run full verification gates yourself, and cap rework/review loops at two rounds.
 - **Modular model profiles**: one-level-deep reference cards under `references/` so adding or updating a model never requires rewriting the core workflow.

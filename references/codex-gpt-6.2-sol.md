@@ -76,9 +76,10 @@ Match reasoning effort to risk rather than defaulting to the maximum:
   Codex exits immediately (`effective permissions do not allow additional
   writable roots`), and `-s read-only` can already read external brief paths
   directly.
-- Launch without an initial task argument first so startup dialogs (such as
-  `Update available` or folder trust) can be dismissed cleanly before sending
-  the brief.
+- Launch without an initial task argument first, and **always read the screen
+  before sending the brief**—never send blindly after waiting. If an `Update
+  available` dialog appears, dismiss it with `esc` (sending text or `enter`
+  directly can trigger the default `Update now` action and derail the worker).
 
 ## Auditing output
 

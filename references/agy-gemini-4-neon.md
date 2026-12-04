@@ -53,8 +53,14 @@ Select the tier via `--model gemini-4-neon-<effort>`:
 
 - Launch interactively—never use `-p`/`--print`, so the worker stays watchable
   and steerable inside `hc`. On startup, `agy` briefly reports `blocked, turn 0`
-  while signing in (~15–20s); wait until it settles to `idle, turn 0` at the
-  `>` prompt before calling `hc send`.
+  while signing in (~15–20s), and a brand-new directory (such as a fresh
+  `git worktree`) still triggers a one-time folder-trust prompt even with
+  `--dangerously-skip-permissions`. Always inspect the screen to confirm or
+  dismiss startup dialogs and verify the `>` prompt is ready before calling
+  `hc send`.
+- If `hc` reports `blocked` later (startup notices or brief permission
+  transitions), read the screen to check the actual state before sending keys
+  or restarting—the worker may already be running normally.
 - Pin the model explicitly with `--model gemini-4-neon-<effort>`.
 - **Isolated `git worktree` coding/rebasing**: use
   `--dangerously-skip-permissions` to avoid `auto`-mode sandbox-breakout

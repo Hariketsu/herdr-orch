@@ -23,9 +23,10 @@ auditing the diff, and running tests. Delegate only when the work justifies
 that overhead, and match task shape to worker tier:
 
 - **Good fits**:
-  - *Bounded implementation & rebases*: independent backend/algorithm modules
-    with settled interfaces, parallel multi-file modules, and multi-file rebase
-    or conflict resolution.
+  - *Bounded implementation & rebases*: independent modules (backend,
+    algorithm, or UI/frontend once design and contracts are settled), parallel
+    multi-file work, scripted visual/asset generation, and multi-file rebase or
+    conflict resolution.
   - *Test-first splits (reverse TDD)*: having a strict worker author red-phase
     tests against a locked contract while the coordinator implements to green
     (or vice versa).
@@ -33,9 +34,10 @@ that overhead, and match task shape to worker tier:
     cross-repo fact-checking, and independent code review after your own
     implementation.
 - **Keep with the coordinator**: small edits (a few dozen lines), open-ended
-  product or top-level architecture alignment, UI/visual craft, tight
-  front-end/back-end iteration, and all human-facing writing (PR descriptions,
-  review replies, issue comments, and user summaries).
+  product or top-level architecture alignment, visual/design direction and
+  final visual review, tightly coupled exploratory iteration, and all
+  human-facing writing (PR descriptions, review replies, issue comments, and
+  user summaries).
 
 ## Preparing the brief
 
@@ -44,8 +46,12 @@ follow instructions literally. If a coordinator passes an unverified
 assumption, the worker will faithfully build on the wrong premise.
 
 Verify every file path, symbol name, and repository invariant in code before
-writing the brief. Put the brief in a local file and point the worker to it
-with a short message, covering:
+writing the brief. If the task depends on external or upstream state (a sibling
+repository, remote branch, API spec, or recent upstream change), verify that
+your local copy is current first; if refreshing requires user permission or is
+unavailable, ask or state the exact baseline explicitly instead of dispatching
+workers against stale assumptions. Put the brief in a local file and point the
+worker to it with a short message, covering:
 
 - **Goal and verified context**: what to achieve and the exact contracts it
   must preserve.
@@ -53,7 +59,8 @@ with a short message, covering:
   it does not drift into adjacent refactors.
 - **Verification commands**: the exact full check commands (including root
   typecheck, lint, and test suites—not just a local subset) the worker must run
-  and report before finishing.
+  and report before finishing, along with any worktree environment flags or
+  local-check limits.
 - **Escape hatch**: explicit permission to abort cleanly and report `blocked`
   if an upstream rule, guard test, or design conflict alters scope—otherwise
   workers tend to hack around blockers or weaken tests.
@@ -69,7 +76,9 @@ collide with each other:
   cannot mutate files.
 - **Coding, rebasing, or merge experiments**: create an isolated `git worktree`
   on a dedicated branch (or a throwaway `/tmp/...` worktree for experimental
-  merges), and remove temporary worktrees once finished.
+  merges), make sure its dependency/verification environment works (or document
+  the needed flags/limits in the brief so the worker does not waste turns
+  debugging setup), and remove temporary worktrees once finished.
 - **Local commits**: on a dedicated worktree branch, allow local commits (with
   `-s` if the repo requires DCO) so the coordinator gets an immutable commit
   hash for `git show` review, red/green test comparisons, and remote build
@@ -84,8 +93,9 @@ collide with each other:
 1. **Select a model profile** from the table below and read its reference file
    before launching.
 2. **Launch and dispatch via `herdr-core`**: start the worker interactively in
-   the background with the right sandbox, confirm it is ready at the input
-   prompt (dismissing any startup dialog), then send the brief path.
+   the background with the right sandbox, read its screen to confirm it is at
+   the input prompt (dismissing any startup, update, or folder-trust dialog
+   first—never send blindly after waiting), then send the brief path.
 3. **Audit independently**: green tests and a clean `git show --stat` are not
    enough. Never accept a worker's verbal summary or reported hash at face
    value: verify `git rev-parse HEAD` and `git status`, read the actual core
