@@ -61,3 +61,7 @@ Add a new flat reference file under `references/<agent>-<model>.md` covering:
 - Coordinator audit checklist
 
 Then add a single routing line under `## Model profiles` in `SKILL.md`.
+
+## Contributing
+
+Field reports from real sessions, model profile updates, and rule improvements are welcome—see [CONTRIBUTING.md](CONTRIBUTING.md) (includes a copy-paste prompt so your agent can generate a scrubbed report from local session logs).

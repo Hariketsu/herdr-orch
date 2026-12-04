@@ -61,3 +61,7 @@ npx skills add /path/to/herdr-orch
 - Coordinator audit checklist（协调者审计清单）
 
 随后在 `SKILL.md` 的 `## Model profiles` 下新增一行路由说明即可。
+
+## 参与贡献
+
+欢迎提交真实会话的实战报告、新增或更新模型卡，以及改进核心规则——详见 [CONTRIBUTING.zh-CN.md](CONTRIBUTING.zh-CN.md)（内置可直接发给 Agent 的脱敏复盘提示词）。
