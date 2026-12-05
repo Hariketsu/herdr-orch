@@ -56,7 +56,9 @@ worker to it with a short message, covering:
 - **Goal and verified context**: what to achieve and the exact contracts it
   must preserve.
 - **Allowed scope**: the specific files or directories the worker may touch, so
-  it does not drift into adjacent refactors.
+  it does not drift into adjacent refactors. For read-only reviews, pin the
+  commit range and note noisy paths to ignore (generated assets, lockfiles,
+  snapshots, or long logs).
 - **Verification commands**: the exact full check commands (including root
   typecheck, lint, and test suites—not just a local subset) the worker must run
   and report before finishing, along with any worktree environment flags or
