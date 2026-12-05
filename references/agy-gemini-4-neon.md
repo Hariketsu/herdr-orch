@@ -76,13 +76,16 @@ Select the tier via `--model gemini-4-neon-<effort>`:
   ```
 - **Pure read-only review/audit**: `--mode plan` does not enforce read-only
   isolation. Instead, block file edits and writes via session `--settings`
-  (`write_file(*)` still permits `read_file`), using `--mode auto` with
-  `allow: ["command(hc)"]` when you also want OS terminal sandboxing, or
-  `--dangerously-skip-permissions` for zero-prompt shell inspection:
+  (`write_file(*)` and `edit_file(*)` still permit `read_file`), using
+  `--mode auto` (or `--sandbox`) with `allow: ["command(hc)"]` when you also
+  want OS terminal sandboxing, or `--dangerously-skip-permissions` for zero-prompt shell inspection. Do **not**
+  pass `--add-dir` in read-only `--sandbox` runs—it makes that directory
+  writable and hijacks `run_command`'s default `cwd`; instruct the reviewer to
+  use `read_file` for external brief or evidence paths instead:
   ```bash
   agy --model gemini-4-neon-high \
     --dangerously-skip-permissions \
-    --settings '{"permissions":{"deny":["write_file(*)","command(git commit)","command(git push)","command(gh)"]}}'
+    --settings '{"permissions":{"deny":["write_file(*)","edit_file(*)","command(git commit)","command(git push)","command(gh)"]}}'
   ```
 - Note that `--dangerously-skip-permissions` disables the OS terminal sandbox,
   so only use it for coding inside an isolated `git worktree` and always keep

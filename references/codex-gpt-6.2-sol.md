@@ -72,10 +72,13 @@ Match reasoning effort to risk rather than defaulting to the maximum:
   on-request` for coding and rebasing.
 - Use `--add-dir` **only** with `-s workspace-write` (for a git worktree, grant
   the main repository `.git` directory and briefs directory, omitting draft
-  directories it should not touch). Never pass `--add-dir` with `-s read-only`:
-  Codex exits immediately (`effective permissions do not allow additional
-  writable roots`), and `-s read-only` can already read external brief paths
-  directly.
+  directories it should not touch). Note that even with `--add-dir
+  <main-repo/.git>`, Codex's sandbox protects the linked worktree's `gitdir:`
+  target (`<main-repo>/.git/worktrees/<wt>`) read-only, so `git add` and
+  `git commit` under `-a on-request` will still trigger escalation prompts.
+  Never pass `--add-dir` with `-s read-only`: Codex exits immediately (`effective
+  permissions do not allow additional writable roots`), and `-s read-only` can
+  already read external brief paths directly.
 - Launch without an initial task argument first, and **always read the screen
   before sending the brief**—never send blindly after waiting. If an `Update
   available` dialog appears, dismiss it with `esc` (sending text or `enter`
