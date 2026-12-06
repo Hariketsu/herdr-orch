@@ -52,7 +52,7 @@ Select the tier via `--model gemini-4-hydrogen-<effort>`:
   types) so it does not guess obscure APIs.
 - **Specify output format for triage**: when using Hydrogen to compress large
   logs or codebases, ask for concise bulleted findings with `path:line`
-  citations written to a file rather than long prose.
+  citations rather than long prose.
 
 ## Running `agy` in `herdr-core`
 
