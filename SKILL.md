@@ -61,8 +61,9 @@ worker to it with a short message, covering:
   snapshots, or long logs).
 - **Verification commands**: the exact full check commands (including root
   typecheck, lint, and test suites—not just a local subset) the worker must run
-  and report before finishing, along with any worktree environment flags or
-  local-check limits.
+  and report before finishing, along with any worktree environment flags,
+  read-only sandbox temp overrides (such as `XDG_CONFIG_HOME=/tmp/...` for
+  tools that write config or telemetry under `$HOME`), or local-check limits.
 - **Escape hatch**: explicit permission to abort cleanly and report `blocked`
   if an upstream rule, guard test, or design conflict alters scope—otherwise
   workers tend to hack around blockers or weaken tests.
@@ -94,10 +95,12 @@ collide with each other:
 
 1. **Select a model profile** from the table below and read its reference file
    before launching.
-2. **Launch and dispatch via `herdr-core`**: start the worker interactively in
-   the background with the right sandbox, read its screen to confirm it is at
-   the input prompt (dismissing any startup, update, or folder-trust dialog
-   first—never send blindly after waiting), then send the brief path.
+2. **Launch and dispatch via `herdr-core`**: load the `herdr-core` skill (or
+   run `hc --skill` if it is not already in context), start the worker
+   interactively in the background with the right sandbox, read its screen to
+   confirm it is at the input prompt (dismissing any startup, update, or
+   folder-trust dialog first—never send blindly after waiting), then send the
+   brief path.
 3. **Audit independently**: green tests and a clean `git show --stat` are not
    enough. Never accept a worker's verbal summary or reported hash at face
    value: verify `git rev-parse HEAD` and `git status`, read the actual core

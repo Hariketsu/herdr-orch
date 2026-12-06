@@ -62,6 +62,11 @@ Select the tier via `--model gemini-4-neon-<effort>`:
   transitions), read the screen to check the actual state before sending keys
   or restarting—the worker may already be running normally.
 - Pin the model explicitly with `--model gemini-4-neon-<effort>`.
+- Keep non-worktree staging directories outside
+  `~/.gemini/antigravity-cli/brain/` (for example under `/tmp/...`): `agy`
+  treats paths under `brain/` as conversation-scoped artifact directories and
+  rejects `write_file` and `edit_file` from another conversation UUID even with
+  `--dangerously-skip-permissions`.
 - **Isolated `git worktree` coding/rebasing**: use
   `--dangerously-skip-permissions` to avoid `auto`-mode sandbox-breakout
   prompt stalls (e.g., on `hc send`, worktree `.git` writes, or test runners),
