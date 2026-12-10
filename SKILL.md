@@ -130,3 +130,6 @@ Read only the profile for the model you are dispatching:
   1M context window for large-repo/log triage, well-patterned boilerplate or
   test batches, and short single-goal fixes: see
   [references/agy-gemini-4-hydrogen.md](references/agy-gemini-4-hydrogen.md)
+- **Pi (`deepseek-v4.1-flash`)** — bounded file/symbol lookups, quantitative
+  log or checklist extraction, and focused diff reviews: see
+  [references/pi-deepseek-v4.1-flash.md](references/pi-deepseek-v4.1-flash.md)

@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-构建在 `herdr-core`（`hc`）之上的多 Agent 编排技能，用于将协调者 Agent 与不同能力档位的外部编码 Worker（如 Codex 与 Antigravity CLI）可靠地协同起来。
+构建在 `herdr-core`（`hc`）之上的多 Agent 编排技能，用于将协调者 Agent 与不同能力档位的外部编码 Worker（如 Codex、Antigravity CLI 与 Pi）可靠地协同起来。
 
 ## 为什么需要 herdr-orch
 
@@ -11,6 +11,7 @@
 - **Codex（`gpt-6.2-sol`）**：擅长跨仓静态事实核对、反向 TDD 红灯测试编写、多文件 rebase 冲突解决和严苛的缺陷审查；但弱于面向人的表达、容易顺手越界重构，且倾向把单次验收测试的假设写死进生产结构。
 - **Antigravity（`gemini-4-neon`）**：擅长可长期维护的模块抽象、1M 长上下文跨仓综合分析与并行工程实现；但偶发遗留测试假实现或桩代码，且开到 `xhigh` 时边际收益偏低、token 消耗显著增加。
 - **Antigravity（`gemini-4-hydrogen`）**：具备 1M 平价上下文，成本约为 Neon 的一半、速度约 1.5 倍，适合大仓/长日志初筛摘录和模式明确的批量执行；但缺少可执行校验时容易过早宣称完成，且在超长多轮会话中状态易退化。
+- **Pi（`deepseek-v4.1-flash`）**：擅长有界文件/符号定位、定量日志或清单提取及单 diff 聚焦审查，可通过工具白名单限制写入；但在大范围开放式多文件审计中易超时，禁用 `bash` 时须在简报中附带精简 diff。
 
 `herdr-orch` 在不重复 `herdr-core` 自身 CLI 文档的前提下，沉淀了一套跨模型分派与验收的工程纪律：
 
@@ -28,7 +29,8 @@ herdr-orch/
 ├── references/
 │   ├── codex-gpt-6.2-sol.md           # Codex (gpt-6.2-sol) 模型卡
 │   ├── agy-gemini-4-neon.md           # Antigravity (gemini-4-neon) 模型卡
-│   └── agy-gemini-4-hydrogen.md       # Antigravity (gemini-4-hydrogen) 模型卡
+│   ├── agy-gemini-4-hydrogen.md       # Antigravity (gemini-4-hydrogen) 模型卡
+│   └── pi-deepseek-v4.1-flash.md      # Pi (deepseek-v4.1-flash) 模型卡
 ├── README.md                          # 英文说明
 └── README.zh-CN.md                    # 简体中文说明
 ```
@@ -36,7 +38,7 @@ herdr-orch/
 ## 前置条件
 
 - 已安装 `herdr-core`（`hc`）及其对应的 `herdr-core` 技能。
-- 已安装一个或多个受支持的 Worker CLI（当前已内置模型卡：OpenAI Codex `gpt-6.2-sol`，以及 Antigravity CLI `agy` 的 `gemini-4-neon` 与 `gemini-4-hydrogen`）。
+- 已安装一个或多个受支持的 Worker CLI（当前已内置模型卡：OpenAI Codex `gpt-6.2-sol`、Antigravity CLI `agy` 的 `gemini-4-neon` 与 `gemini-4-hydrogen`，以及 `pi` 的 `deepseek-v4.1-flash`）。
 
 ## 安装
 
