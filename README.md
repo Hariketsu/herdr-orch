@@ -9,6 +9,7 @@ An orchestration skill built on top of `herdr-core` (`hc`) for pairing a coordin
 Different models have distinct strengths, cost profiles, and failure modes:
 
 - **Codex (`gpt-6.2-sol`)** excels at static cross-repo fact-checking, reverse-TDD red-phase test authoring, multi-file rebases, and rigorous bug review—yet struggles with human communication, scope creep, and overfitting code structure to a single test probe.
+- **Antigravity (`claude-opus-5-5`)** excels at independent code and audit-trail review, blinded rubric grading, and architectural boundary critique—verified primarily for read-only review and critique rather than large multi-file coding runs.
 - **Antigravity (`gemini-4-neon`)** excels at maintainable module abstractions, long-context cross-repo synthesis, and parallel engineering implementation—yet can leave test fakes behind or burn tokens on `xhigh`.
 - **Antigravity (`gemini-4-hydrogen`)** offers half the cost and ~1.5x speed with a flat 1M context window for large-repo/log triage and well-patterned batch work—yet declares success too early without executable checks and degrades over long multi-turn sessions.
 
@@ -27,6 +28,7 @@ herdr-orch/
 ├── SKILL.md                           # Core orchestration workflow and routing
 ├── references/
 │   ├── codex-gpt-6.2-sol.md           # Model profile for Codex (gpt-6.2-sol)
+│   ├── agy-claude-opus-5-5.md         # Model profile for Antigravity (claude-opus-5-5)
 │   ├── agy-gemini-4-neon.md           # Model profile for Antigravity (gemini-4-neon)
 │   └── agy-gemini-4-hydrogen.md       # Model profile for Antigravity (gemini-4-hydrogen)
 ├── README.md
@@ -36,7 +38,7 @@ herdr-orch/
 ## Prerequisites
 
 - `herdr-core` (`hc`) installed along with its `herdr-core` skill.
-- One or more supported worker CLIs (currently documented: OpenAI Codex with `gpt-6.2-sol`, and Antigravity CLI `agy` with `gemini-4-neon` and `gemini-4-hydrogen`).
+- One or more supported worker CLIs (currently documented: OpenAI Codex with `gpt-6.2-sol`, and Antigravity CLI `agy` with `claude-opus-5-5`, `gemini-4-neon`, and `gemini-4-hydrogen`).
 
 ## Installation
 
