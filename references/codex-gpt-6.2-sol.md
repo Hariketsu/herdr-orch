@@ -1,9 +1,9 @@
 # Codex (`gpt-6.2-sol`)
 
 High-rigor, cost-effective worker for bounded coding, conflict resolution, and
-code review. Give it verified facts, tight scope, and right-sized reasoning
-effort; audit every line it returns; keep all human-facing writing with the
-coordinator.
+code review (applies equally to `gpt-6.1-sol`). Give it verified facts, tight
+scope, and right-sized reasoning effort; audit every line it returns; keep all
+human-facing writing with the coordinator.
 
 ## Profile
 
@@ -68,8 +68,24 @@ Match reasoning effort to risk rather than defaulting to the maximum:
 ## Running Codex in a sandbox
 
 - Pass `--no-daemon` so commands execute inside `herdr-core`.
-- Use `-s read-only` for pure reviews and audits; use `-s workspace-write -a
-  on-request` for coding and rebasing.
+- For interactive `codex`, use `-s read-only -a never` for hands-off reviews
+  and audits (note: `codex exec` does not accept `-a`); use `-s workspace-write
+  -a on-request` for coding and rebasing:
+  ```bash
+  # Read-only review or audit
+  codex --no-daemon -m gpt-6.2-sol -c model_reasoning_effort="high" \
+    -s read-only -a never
+
+  # Isolated git worktree coding or rebasing
+  codex --no-daemon -m gpt-6.2-sol -c model_reasoning_effort="high" \
+    -s workspace-write -a on-request \
+    --add-dir <main-repo/.git> --add-dir <briefs-dir>
+  ```
+- Under `-s read-only`, Codex has no `read_file` tool—point it to external
+  brief or evidence paths using read-only shell commands (`cat`, `sed`, `rg`).
+- Do not instruct Codex to call `hc send` under `-s read-only`: the read-only
+  OS sandbox blocks Herdr's lock file. Have it print structured findings in its
+  final response and collect them with `hc wait` and `hc read`.
 - Use `--add-dir` **only** with `-s workspace-write` (for a git worktree, grant
   the main repository `.git` directory and briefs directory, omitting draft
   directories it should not touch). Note that even with `--add-dir
