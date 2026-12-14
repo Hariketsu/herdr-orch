@@ -1,76 +1,111 @@
 # herdr-orch
 
+[![GitHub release](https://img.shields.io/github/v/release/Hariketsu/herdr-orch)](https://github.com/Hariketsu/herdr-orch/releases)
+[![Last commit](https://img.shields.io/github/last-commit/Hariketsu/herdr-orch)](https://github.com/Hariketsu/herdr-orch/commits/main)
+[![Built on herdr-core](https://img.shields.io/badge/built_on-herdr--core-181717)](https://github.com/herdrdev/herdr-core)
+[![Workers](https://img.shields.io/badge/workers-Codex_%7C_Antigravity_%7C_Pi-2563eb)](#models)
+[![License](https://img.shields.io/github/license/Hariketsu/herdr-orch)](LICENSE)
+
 English | [简体中文](README.zh-CN.md)
 
-An orchestration skill built on top of `herdr-core` (`hc`) for pairing a coordinator agent with external coding workers across complementary model tiers (Codex, Antigravity CLI, and Pi workers).
+An agent skill on top of [`herdr-core`](https://github.com/herdrdev/herdr-core) (`hc`) for coordinating external coding workers—Codex, Antigravity CLI, and Pi—from one main session. `herdr-core` handles terminal mechanics; `herdr-orch` handles who gets what work, how worktrees and sandboxes stay isolated, and how outputs get audited before anything lands.
 
-## Why herdr-orch
+- **Keep judgment with the coordinator**: delegate bounded modules, reverse-TDD red tests, repo/log extraction, multi-file rebases, and independent code review; keep small edits, architecture alignment, visual direction, and human-facing writing in the main session.
+- **Brief from verified code**: check current files and upstream state before writing a brief, pin allowed paths and full test commands, and give workers an explicit `blocked` exit so they stop instead of weakening tests.
+- **Isolate workspaces**: read-only boundaries for audits and extraction; dedicated `git worktree` branches for coding and rebases. Pushing and external writes stay with the coordinator.
+- **Audit the real diff**: read the actual patch (not just `--stat` and green tests), run full repo checks yourself, and stop rework loops at two rounds.
 
-Different models have distinct strengths, cost profiles, and failure modes:
+![herdr-orch coordinating Codex, Pi, and Opus sub-agents inside Herdr App](docs/media/herdr-orch-demo.webp)
 
-- **Codex (`gpt-6.3-astra`)** excels at hard engineering, visual/UI/3D builds with rendered self-checks, low-noise code review, and `persistent` runs with measurable finish lines—yet stays passive unless pushed with an explicit bar, can quietly simplify blockers, and trails Opus 5.5 and Neon on open-ended judgment.
-- **Codex (`gpt-6.2-sol`)** excels at static cross-repo fact-checking, reverse-TDD red-phase test authoring, multi-file rebases, and rigorous bug review—yet struggles with human communication, scope creep, and overfitting code structure to a single test probe.
-- **Antigravity (`claude-opus-5-5`)** excels at selective cross-vendor code review and architectural critique—best reserved for high-stakes checkpoints rather than everyday bulk coding.
-- **Antigravity (`gemini-4-neon`)** excels at maintainable module abstractions, long-context cross-repo synthesis, and parallel engineering implementation—yet can leave test fakes behind or burn tokens on `xhigh`.
-- **Antigravity (`gemini-4-hydrogen`)** offers half the cost and ~1.5x speed with a flat 1M context window for large-repo/log triage and well-patterned batch work—yet declares success too early without executable checks and degrades over long multi-turn sessions.
-- **Pi (`deepseek-v4.1-flash`)** excels at parallel codebase/artifact extraction, checklist verification, and focused diff review—yet tends toward chatty sequential `bash` probes and factual slips on deep synthesis, requiring tight scope and independent cross-checking.
+*Coordinator (`gemini-4-neon`) spawning `codex-tax` (worktree), `pi-callsites`, and `opus-review` (read-only) as nested sub-agents in Herdr's agent tree, auditing the live diff, and running the final test gate.*
 
-`herdr-orch` captures the practical discipline needed to route work across these profiles reliably without duplicating `herdr-core`'s own CLI documentation:
+## Delegation boundaries
 
-- **Clear delegation threshold & model routing**: delegate bounded modules (backend, algorithm, or settled UI/frontend), reverse-TDD test authoring, large-repo triage, complex conflict resolution, and independent reviews to the right tier; keep small edits, top-level alignment, visual/design direction and final visual review, and human-facing writing with the coordinator.
-- **Verified briefs & escape hatches**: verify current code and upstream facts before briefing (without silently dispatching against stale local copies), specify full verification commands and worktree environment limits, pin file scope to prevent rabbit-hole refactors, and explicitly allow workers to abort and report `blocked` on scope/guard conflicts.
-- **Workspace & sandbox isolation**: read-only sandboxes for pure audits; isolated `git worktree` branches for coding, rebasing, and merge experiments.
-- **Independent verification & circuit breaker**: read real core diffs for both scope creep and engineering maintainability (not just `--stat` and green tests), run full verification gates yourself, and cap rework/review loops at two rounds.
-- **Modular model profiles**: one-level-deep reference cards under `references/` so adding or updating a model never requires rewriting the core workflow.
+| Role | Isolation | Owns |
+| --- | --- | --- |
+| **Coordinator** | Main workspace | Fact-checking, contract locking, writing briefs, reading real diffs, full repo gates, `git push` & external writing |
+| **Coding worker** | Dedicated `git worktree` | Bounded feature/algorithm modules, reverse-TDD red-phase tests, multi-file rebases & conflict resolution |
+| **Read-only worker** | Read-only sandbox / tool allowlist | Large-repo or log triage, call-site mapping, checklist checks, independent cross-vendor code review |
 
-## Structure
+## Models
+
+Each profile under `references/` is self-contained—read only the card for the worker you are dispatching:
+
+| Model | Good for | Default effort | Watch out for | Card |
+| --- | --- | --- | --- | --- |
+| Codex `gpt-6.3-astra` | Hard engineering, UI/3D with screenshot checks, low-noise review, measurable `persistent` runs | `medium` (`high` when stuck) | Stops at minimal v1 unless pushed with a clear bar; can simplify blockers; weaker open-ended judgment than Opus/Neon | [codex-gpt-6.3-astra.md](references/codex-gpt-6.3-astra.md) |
+| Codex `gpt-6.2-sol` | Static cross-repo checks, reverse-TDD red tests, multi-file rebases, strict bug review | `medium` / `high` | Adjacent refactors, hardcoding test-probe assumptions, rough prose | [codex-gpt-6.2-sol.md](references/codex-gpt-6.2-sol.md) |
+| Antigravity `claude-opus-5-5` | Selective cross-vendor code review and architectural critique | `medium` | High-leverage reviewer, not a bulk coding workhorse; `agy` read-only is best-effort | [agy-claude-opus-5-5.md](references/agy-claude-opus-5-5.md) |
+| Antigravity `gemini-4-neon` | Clean module abstractions, 1M cross-repo synthesis, parallel features | `high` | Leftover test fakes or stubs; diminishing returns on `xhigh` | [agy-gemini-4-neon.md](references/agy-gemini-4-neon.md) |
+| Antigravity `gemini-4-hydrogen` | Fast, low-cost 1M triage, well-patterned test/boilerplate batches, scoped fixes | `high` (`medium` for triage) | Declares success early without runnable checks; long-session drift | [agy-gemini-4-hydrogen.md](references/agy-gemini-4-hydrogen.md) |
+| Pi `deepseek-v4.1-flash` | Parallel codebase/artifact extraction, checklist checks, focused diff review | `high` | Chatty sequential `bash` loops; factual slips on deep synthesis—cross-check key claims | [pi-deepseek-v4.1-flash.md](references/pi-deepseek-v4.1-flash.md) |
+
+## Requirements
+
+| Dependency | Verified with |
+| --- | --- |
+| [`herdr-core`](https://github.com/herdrdev/herdr-core) (`hc`) + `herdr-core` skill | `0.1.23` |
+| [Herdr App](https://github.com/herdrdev/herdr-app) *(optional — live sub-agent tree & diff view)* | `0.1.21` |
+| Worker CLIs *(install any combination you use)* | `codex` `0.177.4`, `agy` `1.5.30`, `pi` `1.8.0` |
+
+## Install
+
+```sh
+npx skills add Hariketsu/herdr-orch
+```
+
+Or from a local checkout:
+
+```sh
+npx skills add /path/to/herdr-orch
+```
+
+## Usage
+
+Invoke `/herdr-orch` in your coordinator session, or mention the worker you want to dispatch:
+
+```text
+# Reverse TDD + cross-vendor review in an isolated worktree
+/herdr-orch Create a worktree for the retry policy fix. Have Codex write failing
+edge-case tests first, implement to green, then run a read-only Opus review
+before I check the diff.
+
+# Parallel read-only triage without touching the working tree
+/herdr-orch Dispatch Pi (read-only) to map every caller of computeTotal() while
+Hydrogen summarizes the CI failure logs.
+
+# Multi-file rebase with independent verification
+/herdr-orch Rebase feature/eu-vat onto main in a worktree with Codex, then
+audit the diff and run the full test suite before reporting back.
+```
+
+<details>
+<summary>Repository layout</summary>
 
 ```text
 herdr-orch/
-├── SKILL.md                           # Core orchestration workflow and routing
-├── references/
-│   ├── codex-gpt-6.3-astra.md         # Model profile for Codex (gpt-6.3-astra)
-│   ├── codex-gpt-6.2-sol.md           # Model profile for Codex (gpt-6.2-sol)
-│   ├── agy-claude-opus-5-5.md         # Model profile for Antigravity (claude-opus-5-5)
-│   ├── agy-gemini-4-neon.md           # Model profile for Antigravity (gemini-4-neon)
-│   ├── agy-gemini-4-hydrogen.md       # Model profile for Antigravity (gemini-4-hydrogen)
-│   └── pi-deepseek-v4.1-flash.md      # Model profile for Pi (deepseek-v4.1-flash)
+├── SKILL.md                           # Core workflow and routing
+├── references/                        # Self-contained per-model cards
+│   ├── codex-gpt-6.3-astra.md
+│   ├── codex-gpt-6.2-sol.md
+│   ├── agy-claude-opus-5-5.md
+│   ├── agy-gemini-4-neon.md
+│   ├── agy-gemini-4-hydrogen.md
+│   └── pi-deepseek-v4.1-flash.md
+├── docs/media/herdr-orch-demo.webp    # README demo animation
+├── CONTRIBUTING.md
+├── CONTRIBUTING.zh-CN.md
+├── LICENSE
 ├── README.md
 └── README.zh-CN.md
 ```
 
-## Prerequisites
-
-- `herdr-core` (`hc`) installed along with its `herdr-core` skill.
-- One or more supported worker CLIs (currently documented: OpenAI Codex with `gpt-6.3-astra` and `gpt-6.2-sol`, Antigravity CLI `agy` with `claude-opus-5-5`, `gemini-4-neon`, and `gemini-4-hydrogen`, and `pi` with `deepseek-v4.1-flash`).
-
-## Installation
-
-```bash
-npx skills add Hariketsu/herdr-orch
-```
-
-Or install from a local checkout:
-
-```bash
-npx skills add /path/to/herdr-orch
-```
-
-## Extending with new models
-
-Add a new flat, self-contained reference file under
-`references/<agent>-<model>.md` (no cross-card links) covering:
-
-- Profile (strengths and observed failure modes)
-- Effort sizing
-- Briefing guardrails
-- Sandbox / CLI specifics
-- Coordinator audit checklist
-
-Then add a single routing line under `## Model profiles` in `SKILL.md` and sync
-both READMEs. For newly released models or CLIs, start or join a
-`[Model Co-build]` issue first—see [CONTRIBUTING.md](CONTRIBUTING.md).
+</details>
 
 ## Contributing
 
-Field reports from real sessions, model profile updates, and rule improvements are welcome—see [CONTRIBUTING.md](CONTRIBUTING.md) (includes a copy-paste prompt so your agent can generate a scrubbed report from local session logs).
+Rules here come from real multi-worker runs and local CLI probes. See [CONTRIBUTING.md](CONTRIBUTING.md) for field-report prompts, self-contained model card standards, and the `[Model Co-build]` workflow.
+
+Open model co-builds:
+- [Codex `gpt-6.3-astra` (#10)](https://github.com/Hariketsu/herdr-orch/issues/10)
+- [Pi `deepseek-v4-pro` (#9)](https://github.com/Hariketsu/herdr-orch/issues/9)
