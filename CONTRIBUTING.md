@@ -77,16 +77,50 @@ before opening the issue.
 
 ---
 
-## 2. Adding or updating a model profile (`references/`)
+## 2. Adding or co-building a model profile (`references/`)
 
-- Add a flat file at `references/<agent>-<model>.md` covering: Profile
-  (strengths and observed failure modes), Effort sizing, Briefing guardrails,
-  Sandbox / CLI specifics, and Auditing output.
-- Link it with a single routing line under `## Model profiles` in `SKILL.md`.
-- Back every claim—especially CLI flags, sandbox behavior, and failure modes—
-  with real sessions or local probes rather than vendor marketing or guesswork.
-- Exclude transient CLI notices, one-off version glitches, and personal
-  subscription/quota assumptions.
+New models and worker CLIs evolve quickly, and a single session rarely shows
+the full picture. We encourage co-building new profiles before locking them in:
+
+### Co-building a new model profile (recommended for new releases)
+
+1. **Start or join a `[Model Co-build]` Issue**: before writing a full card for
+   a newly released model or CLI, open (or reply to) a co-build issue stating:
+   - Locally verified CLI facts (exact model slug, supported effort/thinking
+     flags, sandbox behavior, and any differences from API marketing specs).
+   - Initial positioning relative to existing profiles.
+   - 3–5 concrete questions to validate across different repos and tasks.
+2. **Contribute lightweight field snippets**: you do not need to draft a whole
+   card to help. Reply in the co-build issue with four scrubbed facts:
+   - CLI version, exact launch command, and effort tier.
+   - Task shape (coding, review, extraction, UI/visual, long-horizon, etc.).
+   - Observed strengths and friction (note whether reproducible via command or
+     seen in 2+ sessions).
+   - Which points in the draft were confirmed, refined, or disproved.
+3. **Distill into a profile PR once cross-validated**.
+
+### Profile standards (PR checklist)
+
+- **Self-contained, zero cross-card coupling**: place a flat file at
+  `references/<agent>-<model>.md` covering Profile (strengths and observed
+  failure modes), Effort sizing, Briefing guardrails, Sandbox / CLI specifics,
+  and Auditing output. Each card must stand on its own so a coordinator only
+  reads **that single file**—do not cross-reference another model card for
+  startup, sandbox, or audit steps.
+- **One routing line in `SKILL.md`**: link the profile under `## Model profiles`
+  and sync `README.md` and `README.zh-CN.md`.
+- **Verify CLI facts locally**: back every flag, model slug, permission action,
+  and sandbox boundary with local `--help` output, probes, or real sessions—not
+  API spec sheets or vendor marketing.
+- **Be honest about scope, avoid overfitting**: state what was and was not
+  tested, keep prose lean (~55–115 lines, plain ~80-col English, no buzzwords
+  or exhaustive command denylists), and stick to interactive `herdr-core`
+  launches rather than one-off `-p` exceptions.
+- **Exclude transient noise**: omit one-off CLI notices, transient network/503
+  errors, and personal subscription or quota assumptions.
+- **Selective adoption**: to keep `herdr-orch` lean and high-signal,
+  maintainers may trim or rewrite PR prose before landing (preserving
+  `Co-authored-by` credit and explaining what was kept or cut).
 
 ---
 
