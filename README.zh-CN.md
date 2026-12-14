@@ -8,6 +8,7 @@
 
 不同模型各有擅长区间、成本曲线与典型失效模式：
 
+- **Codex（`gpt-6.3-astra`）**：擅长高难度工程实现、带截图自检的 UI/视觉/3D 构建、低噪音代码审查，以及有客观验收终点的 `persistent` 长程攻坚；但主观能动性偏弱（不给明确标杆容易止步于 v1）、遇阻易悄悄简化问题，开放式判断仍弱于 Opus 5.5 与 Neon。
 - **Codex（`gpt-6.2-sol`）**：擅长跨仓静态事实核对、反向 TDD 红灯测试编写、多文件 rebase 冲突解决和严苛的缺陷审查；但弱于面向人的表达、容易顺手越界重构，且倾向把单次验收测试的假设写死进生产结构。
 - **Antigravity（`claude-opus-5-5`）**：擅长高价值、跨厂商的独立代码审查与架构把关，输出精准克制；适合作为关键节点的把关者，而非日常批量编码主力。
 - **Antigravity（`gemini-4-neon`）**：擅长可长期维护的模块抽象、1M 长上下文跨仓综合分析与并行工程实现；但偶发遗留测试假实现或桩代码，且开到 `xhigh` 时边际收益偏低、token 消耗显著增加。
@@ -28,6 +29,7 @@
 herdr-orch/
 ├── SKILL.md                           # 核心编排流程与模型路由
 ├── references/
+│   ├── codex-gpt-6.3-astra.md         # Codex (gpt-6.3-astra) 模型卡
 │   ├── codex-gpt-6.2-sol.md           # Codex (gpt-6.2-sol) 模型卡
 │   ├── agy-claude-opus-5-5.md         # Antigravity (claude-opus-5-5) 模型卡
 │   ├── agy-gemini-4-neon.md           # Antigravity (gemini-4-neon) 模型卡
@@ -40,7 +42,7 @@ herdr-orch/
 ## 前置条件
 
 - 已安装 `herdr-core`（`hc`）及其对应的 `herdr-core` 技能。
-- 已安装一个或多个受支持的 Worker CLI（当前已内置模型卡：OpenAI Codex `gpt-6.2-sol`、Antigravity CLI `agy` 的 `claude-opus-5-5`、`gemini-4-neon` 与 `gemini-4-hydrogen`，以及 `pi` 的 `deepseek-v4.1-flash`）。
+- 已安装一个或多个受支持的 Worker CLI（当前已内置模型卡：OpenAI Codex `gpt-6.3-astra` 与 `gpt-6.2-sol`、Antigravity CLI `agy` 的 `claude-opus-5-5`、`gemini-4-neon` 与 `gemini-4-hydrogen`，以及 `pi` 的 `deepseek-v4.1-flash`）。
 
 ## 安装
 

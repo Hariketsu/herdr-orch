@@ -6,8 +6,9 @@ description: >-
   isolation, model-specific guardrails, and independent verification. Use
   whenever delegating substantial coding, reverse-TDD test authoring,
   large-repo triage, multi-file conflict resolution, or independent code review
-  to a worker agent, or whenever the user mentions dispatching Codex, Opus,
-  Neon, Hydrogen, DeepSeek, pairing models, or running a worker via herdr-core.
+  to a worker agent, or whenever the user mentions dispatching Codex, Astra,
+  Opus, Neon, Hydrogen, DeepSeek, pairing models, or running a worker via
+  herdr-core.
 ---
 
 # Herdr Orchestrator
@@ -120,6 +121,10 @@ collide with each other:
 
 Read only the profile for the model you are dispatching:
 
+- **Codex (`gpt-6.3-astra`)** — high-horsepower engineering, visual/UI/3D
+  builds with screenshot self-checks, low-noise code review, and long-horizon
+  `persistent` runs with measurable finish lines: see
+  [references/codex-gpt-6.3-astra.md](references/codex-gpt-6.3-astra.md)
 - **Codex (`gpt-6.2-sol`)** — static cross-repo fact-checking, reverse-TDD
   red-phase test authoring, multi-file rebases, independent code review, and
   contract-locked protocol/algorithm modules: see
