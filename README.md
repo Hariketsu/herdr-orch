@@ -58,7 +58,8 @@ npx skills add /path/to/herdr-orch
 
 ## Extending with new models
 
-Add a new flat reference file under `references/<agent>-<model>.md` covering:
+Add a new flat, self-contained reference file under
+`references/<agent>-<model>.md` (no cross-card links) covering:
 
 - Profile (strengths and observed failure modes)
 - Effort sizing
@@ -66,7 +67,9 @@ Add a new flat reference file under `references/<agent>-<model>.md` covering:
 - Sandbox / CLI specifics
 - Coordinator audit checklist
 
-Then add a single routing line under `## Model profiles` in `SKILL.md`.
+Then add a single routing line under `## Model profiles` in `SKILL.md` and sync
+both READMEs. For newly released models or CLIs, start or join a
+`[Model Co-build]` issue first—see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Contributing
 

@@ -58,7 +58,7 @@ npx skills add /path/to/herdr-orch
 
 ## 扩展新模型
 
-在 `references/<agent>-<model>.md` 新增一份单层模型卡，涵盖以下 5 节：
+在 `references/<agent>-<model>.md` 新增一份独立、自包含的单层模型卡（不跨卡引用），涵盖以下 5 节：
 
 - Profile（强项与已观测到的失效模式）
 - Effort sizing（推理档位选型）
@@ -66,7 +66,7 @@ npx skills add /path/to/herdr-orch
 - Sandbox / CLI specifics（启动参数与权限隔离）
 - Coordinator audit checklist（协调者审计清单）
 
-随后在 `SKILL.md` 的 `## Model profiles` 下新增一行路由说明即可。
+随后在 `SKILL.md` 的 `## Model profiles` 下补一行路由说明并同步中英 README。对于刚发布的新模型或新 CLI，推荐先发起或参与 `[Model Co-build]` 共建 Issue，详见 [CONTRIBUTING.zh-CN.md](CONTRIBUTING.zh-CN.md)。
 
 ## 参与贡献
 
