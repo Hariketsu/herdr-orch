@@ -51,7 +51,9 @@ repository, remote branch, API spec, or recent upstream change), verify that
 your local copy is current first; if refreshing requires user permission or is
 unavailable, ask or state the exact baseline explicitly instead of dispatching
 workers against stale assumptions. Put the brief in a local file and point the
-worker to it with a short message, covering:
+worker to it with a short message. Keep briefs launcher-agnostic—do not
+hardcode one CLI's file-read tool or callback command; follow the target
+profile for reading external paths/diffs and collecting output. Cover:
 
 - **Goal and verified context**: what to achieve and the exact contracts it
   must preserve.

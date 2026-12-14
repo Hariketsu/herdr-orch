@@ -71,29 +71,34 @@ Select the tier via `--model gemini-4-neon-<effort>`:
   prompt stalls (e.g., on `hc send`, worktree `.git` writes, or test runners),
   and always pair it with session-scoped `--settings` `deny` rules (which
   strictly override `--dangerously-skip-permissions` without modifying global
-  `settings.json`) plus `--add-dir` for the main `.git` and briefs directories:
+  `settings.json`) plus `--add-dir` for the main `.git` and briefs directories
+  (add `command(rm -rf)` only when cleanup is not part of the task):
   ```bash
   agy --model gemini-4-neon-high \
     --dangerously-skip-permissions \
     --add-dir <main-repo/.git> --add-dir <briefs-dir> \
-    --settings '{"permissions":{"deny":["command(git push)","command(gh)","command(rm -rf)"]}}'
+    --settings '{"permissions":{"deny":["command(git push)","command(gh)"]}}'
   ```
-- **Pure read-only review/audit**: `--mode plan` does not enforce read-only
-  isolation. Instead, block file edits and writes via session `--settings`
-  (`write_file(*)` and `edit_file(*)` still permit `read_file`), using
-  `--mode auto` (or `--sandbox`) with `allow: ["command(hc)"]` when you also
-  want OS terminal sandboxing, or `--dangerously-skip-permissions` for zero-prompt shell inspection. Do **not**
-  pass `--add-dir` in read-only `--sandbox` runs—it makes that directory
-  writable and hijacks `run_command`'s default `cwd`; instruct the reviewer to
-  use `read_file` for external brief or evidence paths instead:
+- **Read-only review/audit (best-effort)**: `--mode plan` does not enforce
+  read-only isolation, and `agy` has no OS read-only filesystem flag (`cwd`
+  remains writable via shell commands—use Codex `-s read-only` when OS-enforced
+  isolation matters, and always verify `git status` afterward). Block file
+  writes and edits with `write_file(*)` (covers both while allowing
+  `read_file`; omit `edit_file(*)`—`agy` silently ignores it as an unknown
+  action). Use `--dangerously-skip-permissions` for zero-prompt shell
+  inspection, or `--sandbox` to keep OS terminal sandboxing (under `--sandbox`,
+  omit `--add-dir`—it makes that directory writable and hijacks `run_command`'s
+  default `cwd`—have the worker print findings for `hc wait`/`hc read` instead
+  of calling `hc send`, and note that `read_file` outside `cwd` may prompt
+  unless allowed):
   ```bash
   agy --model gemini-4-neon-high \
     --dangerously-skip-permissions \
-    --settings '{"permissions":{"deny":["write_file(*)","edit_file(*)","command(git commit)","command(git push)","command(gh)"]}}'
+    --settings '{"permissions":{"deny":["write_file(*)","command(git commit)","command(git push)","command(gh)"]}}'
   ```
 - Note that `--dangerously-skip-permissions` disables the OS terminal sandbox,
-  so only use it for coding inside an isolated `git worktree` and always keep
-  explicit `deny` guardrails in `--settings`.
+  so use it for coding only inside an isolated `git worktree` and keep explicit
+  `deny` guardrails in `--settings`.
 
 ## Auditing output
 
