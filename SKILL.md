@@ -6,8 +6,8 @@ description: >-
   isolation, model-specific guardrails, and independent verification. Use
   whenever delegating substantial coding, reverse-TDD test authoring,
   large-repo triage, multi-file conflict resolution, or independent code review
-  to a worker agent, or whenever the user mentions dispatching Codex, Neon,
-  Hydrogen, pairing models, or running a worker via herdr-core.
+  to a worker agent, or whenever the user mentions dispatching Codex, Opus,
+  Neon, Hydrogen, pairing models, or running a worker via herdr-core.
 ---
 
 # Herdr Orchestrator
@@ -124,6 +124,9 @@ Read only the profile for the model you are dispatching:
   red-phase test authoring, multi-file rebases, independent code review, and
   contract-locked protocol/algorithm modules: see
   [references/codex-gpt-6.2-sol.md](references/codex-gpt-6.2-sol.md)
+- **Antigravity (`claude-opus-5-5`)** — selective cross-vendor code review,
+  design trade-offs, and architectural critique for high-stakes checkpoints:
+  see [references/agy-claude-opus-5-5.md](references/agy-claude-opus-5-5.md)
 - **Antigravity (`gemini-4-neon`)** — parallel engineering modules requiring
   clean abstractions and long-term maintainability, large-context cross-repo
   refactors, and deep structural reviews: see
