@@ -40,21 +40,35 @@ Select the tier via `--model claude-opus-5-5-<effort>`:
 
 ## Running `agy` in `herdr-core`
 
-Inherits the standard `agy` startup, staging-directory, and best-effort
-read-only rules from [agy-gemini-4-neon.md](agy-gemini-4-neon.md) (launch
-interactively, wait past `blocked, turn 0` and folder-trust prompts until `>`
-is visible, keep staging workspaces outside `~/.gemini/antigravity-cli/brain/`,
-omit `"edit_file(*)"`, and never pass `--add-dir` in `--sandbox` runs):
-
-```bash
-agy --model claude-opus-5-5-medium \
-  --dangerously-skip-permissions \
-  --settings '{"permissions":{"deny":["write_file(*)","command(git commit)","command(git push)","command(gh)"]}}'
-```
-
-Use `--sandbox` instead of `--dangerously-skip-permissions` when OS terminal
-sandboxing matters (keeping briefs inside `cwd` or granting `read_file` as
-needed).
+- Launch interactively—never use `-p`/`--print`, so the worker stays watchable
+  and steerable inside `hc`. On startup, `agy` briefly reports `blocked, turn 0`
+  while signing in (~15–20s), and a fresh directory triggers a one-time
+  folder-trust prompt even with `--dangerously-skip-permissions`. Always inspect
+  the screen to clear startup dialogs and confirm the `>` prompt is ready before
+  calling `hc send`.
+- If `hc` reports `blocked` later (startup notices or brief permission
+  transitions), read the screen before sending keys or restarting—the worker may
+  already be running normally.
+- Pin the model explicitly with `--model claude-opus-5-5-<effort>`, and keep
+  any non-worktree staging directory outside `~/.gemini/antigravity-cli/brain/`
+  (e.g., `/tmp/...`), since `agy` enforces conversation-scoped artifact checks
+  under `brain/`.
+- **Read-only review/audit (best-effort)**: `--mode plan` does not enforce
+  read-only isolation, and `agy` has no OS read-only filesystem flag (`cwd`
+  remains writable via shell commands—use Codex `-s read-only` when OS-enforced
+  isolation matters, and always verify `git status` afterward). Block file
+  writes and edits with `write_file(*)` (covers both while allowing `read_file`;
+  omit `edit_file(*)`—`agy` silently ignores it as an unknown action). Use
+  `--dangerously-skip-permissions` for zero-prompt shell inspection, or
+  `--sandbox` when OS terminal sandboxing matters (under `--sandbox`, omit
+  `--add-dir`—it makes that directory writable and hijacks `run_command`'s
+  default `cwd`—avoid `hc send`, and note `read_file` outside `cwd` may prompt
+  unless allowed):
+  ```bash
+  agy --model claude-opus-5-5-medium \
+    --dangerously-skip-permissions \
+    --settings '{"permissions":{"deny":["write_file(*)","command(git commit)","command(git push)","command(gh)"]}}'
+  ```
 
 ## Auditing output
 
