@@ -1,13 +1,13 @@
 ---
 name: herdr-orch
 description: >-
-  Orchestrates external coding agents (such as Codex and Antigravity CLI
+  Orchestrates external coding agents (such as Codex, Antigravity CLI, and Pi
   workers) through herdr-core with clear delegation boundaries, git worktree
   isolation, model-specific guardrails, and independent verification. Use
   whenever delegating substantial coding, reverse-TDD test authoring,
   large-repo triage, multi-file conflict resolution, or independent code review
   to a worker agent, or whenever the user mentions dispatching Codex, Opus,
-  Neon, Hydrogen, pairing models, or running a worker via herdr-core.
+  Neon, Hydrogen, DeepSeek, pairing models, or running a worker via herdr-core.
 ---
 
 # Herdr Orchestrator
@@ -135,3 +135,6 @@ Read only the profile for the model you are dispatching:
   1M context window for large-repo/log triage, well-patterned boilerplate or
   test batches, and short single-goal fixes: see
   [references/agy-gemini-4-hydrogen.md](references/agy-gemini-4-hydrogen.md)
+- **Pi (`deepseek-v4.1-flash`)** — parallel codebase/artifact extraction,
+  checklist verification, and focused diff reviews: see
+  [references/pi-deepseek-v4.1-flash.md](references/pi-deepseek-v4.1-flash.md)

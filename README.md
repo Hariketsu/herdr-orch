@@ -2,7 +2,7 @@
 
 English | [简体中文](README.zh-CN.md)
 
-An orchestration skill built on top of `herdr-core` (`hc`) for pairing a coordinator agent with external coding workers across complementary model tiers (Codex and Antigravity CLI workers).
+An orchestration skill built on top of `herdr-core` (`hc`) for pairing a coordinator agent with external coding workers across complementary model tiers (Codex, Antigravity CLI, and Pi workers).
 
 ## Why herdr-orch
 
@@ -12,6 +12,7 @@ Different models have distinct strengths, cost profiles, and failure modes:
 - **Antigravity (`claude-opus-5-5`)** excels at selective cross-vendor code review and architectural critique—best reserved for high-stakes checkpoints rather than everyday bulk coding.
 - **Antigravity (`gemini-4-neon`)** excels at maintainable module abstractions, long-context cross-repo synthesis, and parallel engineering implementation—yet can leave test fakes behind or burn tokens on `xhigh`.
 - **Antigravity (`gemini-4-hydrogen`)** offers half the cost and ~1.5x speed with a flat 1M context window for large-repo/log triage and well-patterned batch work—yet declares success too early without executable checks and degrades over long multi-turn sessions.
+- **Pi (`deepseek-v4.1-flash`)** excels at parallel codebase/artifact extraction, checklist verification, and focused diff review—yet tends toward chatty sequential `bash` probes and factual slips on deep synthesis, requiring tight scope and independent cross-checking.
 
 `herdr-orch` captures the practical discipline needed to route work across these profiles reliably without duplicating `herdr-core`'s own CLI documentation:
 
@@ -30,7 +31,8 @@ herdr-orch/
 │   ├── codex-gpt-6.2-sol.md           # Model profile for Codex (gpt-6.2-sol)
 │   ├── agy-claude-opus-5-5.md         # Model profile for Antigravity (claude-opus-5-5)
 │   ├── agy-gemini-4-neon.md           # Model profile for Antigravity (gemini-4-neon)
-│   └── agy-gemini-4-hydrogen.md       # Model profile for Antigravity (gemini-4-hydrogen)
+│   ├── agy-gemini-4-hydrogen.md       # Model profile for Antigravity (gemini-4-hydrogen)
+│   └── pi-deepseek-v4.1-flash.md      # Model profile for Pi (deepseek-v4.1-flash)
 ├── README.md
 └── README.zh-CN.md
 ```
@@ -38,7 +40,7 @@ herdr-orch/
 ## Prerequisites
 
 - `herdr-core` (`hc`) installed along with its `herdr-core` skill.
-- One or more supported worker CLIs (currently documented: OpenAI Codex with `gpt-6.2-sol`, and Antigravity CLI `agy` with `claude-opus-5-5`, `gemini-4-neon`, and `gemini-4-hydrogen`).
+- One or more supported worker CLIs (currently documented: OpenAI Codex with `gpt-6.2-sol`, Antigravity CLI `agy` with `claude-opus-5-5`, `gemini-4-neon`, and `gemini-4-hydrogen`, and `pi` with `deepseek-v4.1-flash`).
 
 ## Installation
 
