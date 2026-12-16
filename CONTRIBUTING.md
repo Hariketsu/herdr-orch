@@ -8,7 +8,7 @@ orchestration sessions—not speculation—distilled into durable, general rules
 There are three ways to contribute:
 
 1. **Submit a session field report** (GitHub Issue) from real usage.
-2. **Add or update a model profile** under `references/<agent>-<model>.md`.
+2. **Add or update a model or harness card** under `references/models/<model>.md` or `references/harnesses/<harness>.md`.
 3. **Improve core orchestration rules** in `SKILL.md` via Pull Request.
 
 ---
@@ -43,8 +43,9 @@ log path(s) you want it to inspect:
 
 ````text
 Please inspect my local session log(s) for <session-id or log-path>, along with
-herdr-orch's SKILL.md and the relevant references/*.md file(s), and draft a
-scrubbed Field Report in Markdown for a GitHub Issue.
+herdr-orch's SKILL.md and the relevant references/models/*.md and
+references/harnesses/*.md card(s), and draft a scrubbed Field Report in
+Markdown for a GitHub Issue.
 
 Requirements:
 1. Base every finding on observed evidence in the session log—do not guess or
@@ -77,7 +78,7 @@ before opening the issue.
 
 ---
 
-## 2. Adding or co-building a model profile (`references/`)
+## 2. Adding or co-building a model or harness card (`references/`)
 
 New models and worker CLIs evolve quickly, and a single session rarely shows
 the full picture. We encourage co-building new profiles before locking them in:
@@ -99,23 +100,25 @@ the full picture. We encourage co-building new profiles before locking them in:
    - Which points in the draft were confirmed, refined, or disproved.
 3. **Distill into a profile PR once cross-validated**.
 
-### Profile standards (PR checklist)
+### Card standards (PR checklist)
 
-- **Self-contained, zero cross-card coupling**: place a flat file at
-  `references/<agent>-<model>.md` covering Profile (strengths and observed
-  failure modes), Effort sizing, Briefing guardrails, Sandbox / CLI specifics,
-  and Auditing output. Each card must stand on its own so a coordinator only
-  reads **that single file**—do not cross-reference another model card for
-  startup, sandbox, or audit steps.
-- **One routing line in `SKILL.md`**: link the profile under `## Model profiles`
-  and sync `README.md` and `README.zh-CN.md`.
+- **Orthogonal, self-contained cards (no cross-card coupling)**: separate
+  model behavior (`references/models/<model>.md`: Profile, Effort sizing,
+  Briefing guardrails, brief `Harness notes` for verified combinations, and
+  Auditing output) from CLI mechanics (`references/harnesses/<harness>.md`:
+  Launch & effort syntax, Isolation modes, and Sandbox/tool constraints). Each
+  card must stand on its own along its axis—a coordinator reads exactly **one
+  model card + one harness card** before launching, with zero cross-model or
+  cross-harness links.
+- **One routing line in `SKILL.md`**: link the card under `## Models` or
+  `## Harnesses` and sync `README.md` and `README.zh-CN.md`.
 - **Verify CLI facts locally**: back every flag, model slug, permission action,
   and sandbox boundary with local `--help` output, probes, or real sessions—not
   API spec sheets or vendor marketing.
-- **Be honest about scope, avoid overfitting**: state what was and was not
-  tested, keep prose lean (~55–115 lines, plain ~80-col English, no buzzwords
-  or exhaustive command denylists), and stick to interactive `herdr-core`
-  launches rather than one-off `-p` exceptions.
+- **Be honest about scope, avoid overfitting**: state which harnesses and task
+  shapes were actually verified, keep prose lean (~50–100 lines, plain ~80-col
+  English, no buzzwords or exhaustive command denylists), and stick to
+  interactive `herdr-core` launches rather than one-off `-p` exceptions.
 - **Exclude transient noise**: omit one-off CLI notices, transient network/503
   errors, and personal subscription or quota assumptions.
 - **Selective adoption**: to keep `herdr-orch` lean and high-signal,
@@ -130,7 +133,8 @@ the full picture. We encourage co-building new profiles before locking them in:
   specific repo, language, or incident that surfaced it. Prefer task-shape
   judgment over rigid numeric triggers or platform-locked policies.
 - **Respect skill boundaries**: `SKILL.md` covers orchestration judgment; leave
-  `hc` CLI mechanics to `herdr-core` and model specifics to `references/`.
+  `hc` CLI mechanics to `herdr-core`, worker CLI mechanics to
+  `references/harnesses/`, and model specifics to `references/models/`.
 - **Keep prose lean and sync docs**: write `SKILL.md` and `references/` in
   plain, concise English (~80-col) without buzzwords. When core rules change,
   update both `README.md` and `README.zh-CN.md`.

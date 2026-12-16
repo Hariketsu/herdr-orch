@@ -1,6 +1,6 @@
-# Codex (`gpt-6.3-astra`)
+# `gpt-6.3-astra`
 
-High-horsepower execution worker for hard engineering, visual/UI/3D builds
+High-capability execution worker for hard engineering, visual/UI/3D builds
 that benefit from screenshot self-checks, low-noise code review, and
 long-horizon `persistent` runs with measurable finish lines. Stronger raw
 capability than `gpt-6.2-sol`, yet less reliable on open-ended judgment and
@@ -34,10 +34,9 @@ executable proof.
 
 ## Effort sizing
 
-Codex CLI exposes `low` (default), `medium`, `high`, `xhigh`, `max`, `ultra`,
-and `persistent`. **Always pass `-c model_reasoning_effort=...` explicitly**:
-falling back to `low` causes a sharp capability drop, while pushing to `max`
-rarely justifies the latency and token burn over `high`:
+Always pin reasoning effort explicitly—falling back to `low` causes a sharp
+capability drop, while pushing to `max` rarely justifies the latency and token
+burn over `high`:
 
 - **`medium`** *(recommended default)*: best speed-to-quality sweet spot for
   day-to-day bug fixes, scoped features, refactoring, and code reviews without
@@ -47,10 +46,10 @@ rarely justifies the latency and token burn over `high`:
 - **`xhigh` / `max`**: reserve strictly for frontier-hard concurrency,
   security, or algorithmic bottlenecks (small gain over `high` at much higher
   cost).
-- **`persistent`**: reserve strictly for long-horizon tasks with an objective,
-  machine-checkable finish line (full test suite, benchmark/eval threshold, or
-  rendered frame checks) and an explicit time or attempt cap. Never use
-  `persistent` on vague "make it better" goals.
+- **`persistent`** *(Codex CLI only)*: reserve strictly for long-horizon tasks
+  with an objective, machine-checkable finish line (full test suite,
+  benchmark/eval threshold, or rendered frame checks) and an explicit time or
+  attempt cap. Never use `persistent` on vague "make it better" goals.
 
 ## Briefing guardrails
 
@@ -74,47 +73,24 @@ rarely justifies the latency and token burn over `high`:
 - **Isolate sensitive files**: keep unrelated private notes or credentials out
   of its workspace and readable directories.
 
-## Running Codex in a sandbox
+## Harness notes
 
-- Pass `--no-daemon` so commands execute inside `herdr-core`, and pin both
-  `-m gpt-6.3-astra` and `-c model_reasoning_effort=...` explicitly.
-- For interactive `codex`, use `-s read-only -a never` for hands-off reviews
-  and audits (note: `codex exec` does not accept `-a`); use `-s workspace-write
-  -a on-request` for coding and rebasing:
-  ```bash
-  # Isolated git worktree coding (default sweet-spot tier; bump to high as needed)
-  codex --no-daemon -m gpt-6.3-astra -c model_reasoning_effort="medium" \
-    -s workspace-write -a on-request \
-    --add-dir <main-repo/.git> --add-dir <briefs-dir>
+Verified harnesses: `pi`, `codex`.
 
-  # Long-horizon run with an objective finish line
-  codex --no-daemon -m gpt-6.3-astra -c model_reasoning_effort="persistent" \
-    -s workspace-write -a on-request \
-    --add-dir <main-repo/.git> --add-dir <briefs-dir>
-
-  # Read-only review or audit
-  codex --no-daemon -m gpt-6.3-astra -c model_reasoning_effort="medium" \
-    -s read-only -a never
-  ```
-- Under `-s read-only`: Codex has no `read_file` tool (point it to external
-  briefs with `cat`, `sed`, or `rg`), and the OS sandbox blocks Herdr's lock
-  file—do not instruct it to call `hc send`; have it print structured findings
-  in its final response and collect them with `hc wait` and `hc read`.
-- Use `--add-dir` **only** with `-s workspace-write` (never with `-s
-  read-only`, which exits immediately). Even with `--add-dir <main-repo/.git>`,
-  the linked worktree's `gitdir:` target stays read-only, so `git add` and
-  `git commit` under `-a on-request` still trigger escalation prompts.
-- Launch without an initial prompt and **always read the screen before sending
-  the brief**—dismiss any `Update available` or startup dialog with `esc` first.
+- **`pi`** *(recommended default for isolated worktree coding at
+  `medium`/`high`)*: fast zero-dialog parallel worktree coding and local
+  commits with balanced tool use (no chatty shell loops); lacks OS read-only
+  containment and `persistent`.
+- **`codex`**: preferred when you need `persistent` long-horizon runs or
+  OS-enforced read-only reviews.
 
 ## Auditing output
 
-Before accepting a commit or patch from `gpt-6.3-astra`:
+In addition to standard diff and test verification, check `gpt-6.3-astra`
+output specifically for:
 
-- Confirm `git rev-parse HEAD` and `git status` rather than trusting reported
-  hashes, and read the real core diff (not just `--stat`).
-- Verify the worker solved the **actual** problem rather than quietly narrowing
-  scope or substituting an easier target.
-- Check commit messages for internal workflow jargon and required sign-offs,
-  verify no unrelated sensitive context leaked into comments or reports, and
-  run full repository checks (plus visual inspection for UI/3D work) yourself.
+- **Scope substitution**: confirm it solved the actual problem rather than
+  quietly narrowing scope or substituting an easier target.
+- **Leakage & polish**: check commit messages for internal workflow jargon and
+  required sign-offs, verify no unrelated sensitive context leaked into
+  comments or reports, and inspect rendered UI/3D results yourself.

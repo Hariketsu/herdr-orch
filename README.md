@@ -3,7 +3,7 @@
 [![GitHub release](https://img.shields.io/github/v/release/Hariketsu/herdr-orch)](https://github.com/Hariketsu/herdr-orch/releases)
 [![Last commit](https://img.shields.io/github/last-commit/Hariketsu/herdr-orch)](https://github.com/Hariketsu/herdr-orch/commits/main)
 [![Built on herdr-core](https://img.shields.io/badge/built_on-herdr--core-181717)](https://github.com/herdrdev/herdr-core)
-[![Workers](https://img.shields.io/badge/workers-Codex_%7C_Antigravity_%7C_Pi-2563eb)](#models)
+[![Workers](https://img.shields.io/badge/workers-Codex_%7C_Antigravity_%7C_Pi-2563eb)](#harnesses)
 [![License](https://img.shields.io/github/license/Hariketsu/herdr-orch)](LICENSE)
 
 English | [简体中文](README.zh-CN.md)
@@ -27,18 +27,28 @@ An agent skill on top of [`herdr-core`](https://github.com/herdrdev/herdr-core) 
 | **Coding worker** | Dedicated `git worktree` | Bounded feature/algorithm modules, reverse-TDD red-phase tests, multi-file rebases & conflict resolution |
 | **Read-only worker** | Read-only sandbox / tool allowlist | Large-repo or log triage, call-site mapping, checklist checks, independent cross-vendor code review |
 
+## Harnesses
+
+Models and worker CLIs are decoupled along two axes. Before launching a worker, read **one model card + one harness card**:
+
+| Harness | Pick when | Isolation | Card |
+| --- | --- | --- | --- |
+| **Pi (`pi`)** | Fast zero-dialog startup, parallel `git worktree` coding/commits, multi-provider model routing, or tool-filtered read-only runs | Tool-level (`--tools` / `--exclude-tools`); no OS sandbox | [pi.md](references/harnesses/pi.md) |
+| **Codex (`codex`)** | OS-enforced read-only reviews or Codex-only reasoning tiers (`persistent`) | OS Seatbelt / Landlock (`-s read-only` / `-s workspace-write`) | [codex.md](references/harnesses/codex.md) |
+| **Antigravity (`agy`)** | Antigravity-hosted models with native file tools | Session-scoped `--settings` `deny` (best-effort read-only) or `--sandbox` | [agy.md](references/harnesses/agy.md) |
+
 ## Models
 
-Each profile under `references/` is self-contained—read only the card for the worker you are dispatching:
+Each model card covers strengths, failure modes, effort sizing, brief guardrails, verified harness notes, and audit checks:
 
-| Model | Good for | Default effort | Watch out for | Card |
-| --- | --- | --- | --- | --- |
-| Codex `gpt-6.3-astra` | Hard engineering, UI/3D with screenshot checks, low-noise review, measurable `persistent` runs | `medium` (`high` when stuck) | Stops at minimal v1 unless pushed with a clear bar; can simplify blockers; weaker open-ended judgment than Opus/Neon | [codex-gpt-6.3-astra.md](references/codex-gpt-6.3-astra.md) |
-| Codex `gpt-6.2-sol` | Static cross-repo checks, reverse-TDD red tests, multi-file rebases, strict bug review | `medium` / `high` | Adjacent refactors, hardcoding test-probe assumptions, rough prose | [codex-gpt-6.2-sol.md](references/codex-gpt-6.2-sol.md) |
-| Antigravity `claude-opus-5-5` | Selective cross-vendor code review and architectural critique | `medium` | High-leverage reviewer, not a bulk coding workhorse; `agy` read-only is best-effort | [agy-claude-opus-5-5.md](references/agy-claude-opus-5-5.md) |
-| Antigravity `gemini-4-neon` | Clean module abstractions, 1M cross-repo synthesis, parallel features | `high` | Leftover test fakes or stubs; diminishing returns on `xhigh` | [agy-gemini-4-neon.md](references/agy-gemini-4-neon.md) |
-| Antigravity `gemini-4-hydrogen` | Fast, low-cost 1M triage, well-patterned test/boilerplate batches, scoped fixes | `high` (`medium` for triage) | Declares success early without runnable checks; long-session drift | [agy-gemini-4-hydrogen.md](references/agy-gemini-4-hydrogen.md) |
-| Pi `deepseek-v4.1-flash` | Parallel codebase/artifact extraction, checklist checks, focused diff review | `high` | Chatty sequential `bash` loops; factual slips on deep synthesis—cross-check key claims | [pi-deepseek-v4.1-flash.md](references/pi-deepseek-v4.1-flash.md) |
+| Model | Verified harnesses | Good for | Default effort | Watch out for | Card |
+| --- | --- | --- | --- | --- | --- |
+| `gpt-6.3-astra` | `pi`, `codex` | Hard engineering, parallel worktree coding (`pi`), UI/3D with screenshot checks, low-noise review, measurable `persistent` runs (`codex`) | `medium` (`high` when stuck) | Stops at minimal v1 unless pushed with a clear bar; can simplify blockers; weaker open-ended judgment than Opus/Neon | [gpt-6.3-astra.md](references/models/gpt-6.3-astra.md) |
+| `gpt-6.2-sol` | `codex` | Static cross-repo checks, reverse-TDD red tests, multi-file rebases, strict bug review | `medium` / `high` | Adjacent refactors, hardcoding test-probe assumptions, rough prose | [gpt-6.2-sol.md](references/models/gpt-6.2-sol.md) |
+| `claude-opus-5-5` | `agy` | Selective cross-vendor code review and architectural critique | `medium` | High-leverage reviewer, not a bulk coding workhorse | [claude-opus-5-5.md](references/models/claude-opus-5-5.md) |
+| `gemini-4-neon` | `agy` | Clean module abstractions, 1M cross-repo synthesis, parallel features | `high` | Leftover test fakes or stubs; diminishing returns on `xhigh` | [gemini-4-neon.md](references/models/gemini-4-neon.md) |
+| `gemini-4-hydrogen` | `agy` | Fast, lower-cost 1M triage, well-patterned test/boilerplate batches, scoped fixes | `high` (`medium` for triage) | Declares success early without runnable checks; long-session drift | [gemini-4-hydrogen.md](references/models/gemini-4-hydrogen.md) |
+| `deepseek-v4.1-flash` | `pi` | Parallel codebase/artifact extraction, checklist checks, focused diff review | `high` | Chatty sequential shell loops (disable shell in read-only mode); factual slips on deep synthesis | [deepseek-v4.1-flash.md](references/models/deepseek-v4.1-flash.md) |
 
 ## Requirements
 
@@ -46,7 +56,7 @@ Each profile under `references/` is self-contained—read only the card for the 
 | --- | --- |
 | [`herdr-core`](https://github.com/herdrdev/herdr-core) (`hc`) + `herdr-core` skill | `0.1.23` |
 | [Herdr App](https://github.com/herdrdev/herdr-app) *(optional — live sub-agent tree & diff view)* | `0.1.21` |
-| Worker CLIs *(install any combination you use)* | `codex` `0.177.4`, `agy` `1.5.30`, `pi` `1.8.0` |
+| Worker CLIs *(install any combination you use)* | `codex` `0.177.4`, `agy` `1.5.31`, `pi` `1.10.0` |
 
 ## Install
 
@@ -85,13 +95,18 @@ audit the diff and run the full test suite before reporting back.
 ```text
 herdr-orch/
 ├── SKILL.md                           # Core workflow and routing
-├── references/                        # Self-contained per-model cards
-│   ├── codex-gpt-6.3-astra.md
-│   ├── codex-gpt-6.2-sol.md
-│   ├── agy-claude-opus-5-5.md
-│   ├── agy-gemini-4-neon.md
-│   ├── agy-gemini-4-hydrogen.md
-│   └── pi-deepseek-v4.1-flash.md
+├── references/
+│   ├── harnesses/                     # Worker CLI launch, isolation & tool rules
+│   │   ├── agy.md
+│   │   ├── codex.md
+│   │   └── pi.md
+│   └── models/                        # Model behavior, guardrails & audit checks
+│       ├── claude-opus-5-5.md
+│       ├── deepseek-v4.1-flash.md
+│       ├── gemini-4-hydrogen.md
+│       ├── gemini-4-neon.md
+│       ├── gpt-6.2-sol.md
+│       └── gpt-6.3-astra.md
 ├── docs/media/herdr-orch-demo.webp    # README demo animation
 ├── CONTRIBUTING.md
 ├── CONTRIBUTING.zh-CN.md
@@ -104,8 +119,8 @@ herdr-orch/
 
 ## Contributing
 
-Rules here come from real multi-worker runs and local CLI probes. See [CONTRIBUTING.md](CONTRIBUTING.md) for field-report prompts, self-contained model card standards, and the `[Model Co-build]` workflow.
+Rules here come from real multi-worker runs and local CLI probes. See [CONTRIBUTING.md](CONTRIBUTING.md) for field-report prompts, model/harness card standards, and the `[Model Co-build]` workflow.
 
-Open model co-builds:
-- [Codex `gpt-6.3-astra` (#10)](https://github.com/Hariketsu/herdr-orch/issues/10)
-- [Pi `deepseek-v4-pro` (#9)](https://github.com/Hariketsu/herdr-orch/issues/9)
+Active model co-builds:
+- [`gpt-6.3-astra` (#10)](https://github.com/Hariketsu/herdr-orch/issues/10)
+- [`deepseek-v4-pro` (#9)](https://github.com/Hariketsu/herdr-orch/issues/9)

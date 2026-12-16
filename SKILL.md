@@ -51,10 +51,12 @@ writing the brief. If the task depends on external or upstream state (a sibling
 repository, remote branch, API spec, or recent upstream change), verify that
 your local copy is current first; if refreshing requires user permission or is
 unavailable, ask or state the exact baseline explicitly instead of dispatching
-workers against stale assumptions. Put the brief in a local file and point the
-worker to it with a short message. Keep briefs launcher-agnostic—do not
-hardcode one CLI's file-read tool or callback command; follow the target
-profile for reading external paths/diffs and collecting output. Cover:
+workers against stale assumptions.
+
+Put the brief in a local file and point the worker to it with a short message.
+Keep briefs launcher-agnostic—do not hardcode one CLI's file-read tool or
+callback command; follow the target harness card for reading external
+paths/diffs and collecting output. Cover:
 
 - **Goal and verified context**: what to achieve and the exact contracts it
   must preserve.
@@ -65,7 +67,8 @@ profile for reading external paths/diffs and collecting output. Cover:
 - **Verification commands**: the exact full check commands (including root
   typecheck, lint, and test suites—not just a local subset) the worker must run
   and report before finishing, along with any worktree environment flags or
-  local-check limits.
+  local-check limits. For read-only or shell-disabled workers, specify
+  inspection coverage and keep executable checks with the coordinator.
 - **Escape hatch**: explicit permission to abort cleanly and report `blocked`
   if an upstream rule, guard test, or design conflict alters scope—otherwise
   workers tend to hack around blockers or weaken tests.
@@ -77,8 +80,12 @@ profile for reading external paths/diffs and collecting output. Cover:
 Match isolation to the task so workers cannot corrupt the main working tree or
 collide with each other:
 
-- **Read-only review or audit**: run the worker in a read-only sandbox so it
-  cannot mutate files.
+- **Read-only review or audit**: match containment to risk—use an OS-enforced
+  read-only sandbox (e.g., `codex`) or a shell-disabled read-only tool
+  allowlist (e.g., `pi`) when file mutation is unacceptable; treat
+  shell-enabled reviews with deny rules (e.g., `agy`, or `pi` with `bash`) as
+  best-effort, keep them off sensitive shared trees, and verify `git status`
+  afterward.
 - **Coding, rebasing, or merge experiments**: create an isolated `git worktree`
   on a dedicated branch (or a throwaway `/tmp/...` worktree for experimental
   merges), make sure its dependency/verification environment works (or document
@@ -95,7 +102,8 @@ collide with each other:
 
 ## Orchestration workflow
 
-1. **Select a model profile** from the table below and read its reference file
+1. **Select a model and harness** from the lists below and read both cards
+   (`references/models/<model>.md` and `references/harnesses/<harness>.md`)
    before launching.
 2. **Launch and dispatch via `herdr-core`**: start the worker interactively in
    the background with the right sandbox, read its screen to confirm it is at
@@ -103,11 +111,10 @@ collide with each other:
    first—never send blindly after waiting), then send the brief path.
 3. **Audit independently**: green tests and a clean `git show --stat` are not
    enough. Never accept a worker's verbal summary or reported hash at face
-   value: verify `git rev-parse HEAD` and `git status`, read the actual core
-   diff—not just a sample—for scope creep, damaged comments, hardcoded
-   test-probe assumptions or temporary placeholders, monolithic procedural
-   functions, and leftover test fakes, then run real tests plus repository
-   guards yourself (or on the build machine).
+   value—verify `git rev-parse HEAD` and `git status`, read the actual core
+   diff (checking for scope creep, damaged comments, and model-specific traps
+   from the model card), and run full tests plus repository guards yourself
+   (or on the build machine).
 4. **Filter review findings**: when using a worker as a reviewer, triage its
    comments before acting—separate real, reproducible defects from pedantic
    overfitting, and summarize the trade-offs for the user.
@@ -117,29 +124,46 @@ collide with each other:
 6. **Clean up**: terminate finished workers and remove any temporary worktrees
    once verified.
 
-## Model profiles
+## Harnesses
 
-Read only the profile for the model you are dispatching:
+Read the harness card for the worker CLI you are launching:
 
-- **Codex (`gpt-6.3-astra`)** — high-horsepower engineering, visual/UI/3D
-  builds with screenshot self-checks, low-noise code review, and long-horizon
-  `persistent` runs with measurable finish lines: see
-  [references/codex-gpt-6.3-astra.md](references/codex-gpt-6.3-astra.md)
-- **Codex (`gpt-6.2-sol`)** — static cross-repo fact-checking, reverse-TDD
-  red-phase test authoring, multi-file rebases, independent code review, and
-  contract-locked protocol/algorithm modules: see
-  [references/codex-gpt-6.2-sol.md](references/codex-gpt-6.2-sol.md)
-- **Antigravity (`claude-opus-5-5`)** — selective cross-vendor code review,
-  design trade-offs, and architectural critique for high-stakes checkpoints:
-  see [references/agy-claude-opus-5-5.md](references/agy-claude-opus-5-5.md)
-- **Antigravity (`gemini-4-neon`)** — parallel engineering modules requiring
-  clean abstractions and long-term maintainability, large-context cross-repo
-  refactors, and deep structural reviews: see
-  [references/agy-gemini-4-neon.md](references/agy-gemini-4-neon.md)
-- **Antigravity (`gemini-4-hydrogen`)** — fast, low-cost execution with a flat
-  1M context window for large-repo/log triage, well-patterned boilerplate or
-  test batches, and short single-goal fixes: see
-  [references/agy-gemini-4-hydrogen.md](references/agy-gemini-4-hydrogen.md)
-- **Pi (`deepseek-v4.1-flash`)** — parallel codebase/artifact extraction,
-  checklist verification, and focused diff reviews: see
-  [references/pi-deepseek-v4.1-flash.md](references/pi-deepseek-v4.1-flash.md)
+- **Pi (`pi`)** — fast zero-dialog startup, frictionless worktree coding and
+  local commits, multi-provider routing, and tool-level read-only filtering
+  (no OS sandbox): see [references/harnesses/pi.md](references/harnesses/pi.md)
+- **Codex (`codex`)** — OS-enforced read-only sandbox (`-s read-only`) and
+  Codex-only reasoning tiers such as `persistent`: see
+  [references/harnesses/codex.md](references/harnesses/codex.md)
+- **Antigravity (`agy`)** — Antigravity-hosted models with native
+  `read_file`/`write_file` tools and session-scoped JSON `deny` rules: see
+  [references/harnesses/agy.md](references/harnesses/agy.md)
+
+## Models
+
+Read only the model card you are dispatching (check its `Harness notes` for
+verified combinations):
+
+- **`gpt-6.3-astra`** *(verified: `pi`, `codex`)* — high-capability
+  engineering, visual/UI/3D builds with screenshot self-checks, low-noise code
+  review, and long-horizon `persistent` runs (Codex) or fast parallel worktree
+  coding (Pi): see
+  [references/models/gpt-6.3-astra.md](references/models/gpt-6.3-astra.md)
+- **`gpt-6.2-sol`** *(verified: `codex`)* — static cross-repo fact-checking,
+  reverse-TDD red-phase test authoring, multi-file rebases, independent code
+  review, and contract-locked protocol/algorithm modules: see
+  [references/models/gpt-6.2-sol.md](references/models/gpt-6.2-sol.md)
+- **`claude-opus-5-5`** *(verified: `agy`)* — selective cross-vendor code
+  review, design trade-offs, and architectural critique for high-stakes
+  checkpoints: see
+  [references/models/claude-opus-5-5.md](references/models/claude-opus-5-5.md)
+- **`gemini-4-neon`** *(verified: `agy`)* — parallel engineering modules
+  requiring clean abstractions and long-term maintainability, large-context
+  cross-repo refactors, and deep structural reviews: see
+  [references/models/gemini-4-neon.md](references/models/gemini-4-neon.md)
+- **`gemini-4-hydrogen`** *(verified: `agy`)* — fast, lower-cost execution
+  with a 1M context window for large-repo/log triage, well-patterned
+  boilerplate or test batches, and short single-goal fixes: see
+  [references/models/gemini-4-hydrogen.md](references/models/gemini-4-hydrogen.md)
+- **`deepseek-v4.1-flash`** *(verified: `pi`)* — parallel codebase/artifact
+  extraction, checklist verification, and focused diff reviews: see
+  [references/models/deepseek-v4.1-flash.md](references/models/deepseek-v4.1-flash.md)

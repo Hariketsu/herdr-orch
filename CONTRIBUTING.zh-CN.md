@@ -6,13 +6,13 @@
 
 可以通过以下三种方式参与贡献：
 
-1. **提交实战实验报告**（GitHub Issue）：分享真实多 Agent 协作中的有效做法与踩坑记录。
-2. **新增或更新模型卡**：在 `references/<agent>-<model>.md` 补充实测模型画像与 CLI 约束。
+1. **提交实战报告**（GitHub Issue）：分享真实多 Agent 协作中的有效做法与踩坑记录。
+2. **新增或更新模型卡 / Harness 卡**：在 `references/models/<model>.md` 沉淀模型画像与护栏，或在 `references/harnesses/<harness>.md` 补充 CLI 启动与沙箱约束。
 3. **改进核心编排规则**：通过 Pull Request 优化 `SKILL.md`。
 
 ---
 
-## 1. 提交实战实验报告（Issue）
+## 1. 提交实战报告（Issue）
 
 原始会话记录通常体积庞大，且包含私有代码、本地路径或账号信息，不适合直接上传。建议让你的 Agent 扫描本地会话后，按 [实战报告模板](.github/ISSUE_TEMPLATE/field-report.md) 生成一份脱敏、结构化的报告。
 
@@ -33,13 +33,13 @@
 
 ````text
 请检查我本地关于 <session-id 或日志路径> 的会话记录，同时对照阅读 herdr-orch
-的 SKILL.md 及本次用到的 references/*.md 模型卡，帮我起草一份适合提交到 GitHub
-Issue 的脱敏实战报告（Markdown 格式）。
+的 SKILL.md 及本次用到的 references/models/*.md 与 references/harnesses/*.md
+卡片，帮我起草一份适合提交到 GitHub Issue 的脱敏实战报告（Markdown 格式）。
 
 要求：
-1. 所有结论必须以会话记录中的观测事实为依据，不要猜测或脑补。仅在日志可核验时
+1. 所有结论必须以会话日志中的实证为依据，不要猜测或脑补。仅在日志可核验时
    附上精简统计（如轮次、派发次数、返工轮数）。
-2. 严格区分「观测事实」与「改进建议」。
+2. 严格区分「客观事实」与「改进建议」。
 3. 对每一处摩擦或失败，明确归因到以下四类之一：
    - herdr-orch 规则问题（需注明对应的 SKILL.md 或 references/ 章节）
    - herdr-core (hc) CLI 或终端机制问题
@@ -51,7 +51,7 @@ Issue 的脱敏实战报告（Markdown 格式）。
 5. 彻底脱敏：将私有仓库、项目、公司名替换为泛化称呼（如“前端项目”“固件仓”），
    清除真实本地路径、邮箱、用户名、密钥信息及业务代码片段。
 6. 按以下结构输出：
-   - 实验环境与任务概况（主控、Worker、任务形态、大致周期/规模）
+   - 运行环境与任务概况（主控、Worker、任务形态、大致周期/规模）
    - 跑得顺的协作模式
    - 摩擦点与根因分流
    - 改进建议（可选，与事实严格分开，并说明为何具备泛化性）
@@ -62,29 +62,29 @@ Issue 的脱敏实战报告（Markdown 格式）。
 
 ---
 
-## 2. 新增或共建模型卡（`references/`）
+## 2. 新增或共建模型卡 / Harness 卡（`references/`）
 
 新模型与 Worker CLI 迭代很快，单人或单次会话往往只能看到局部表现。对于刚发布的新模型或新接入的 CLI，推荐先走「共建」流程再收敛成卡：
 
 ### 新模型卡共建流程（推荐）
 
-1. **发起或加入 `[Model Co-build]` 共建 Issue**：在直接提交完整模型卡 PR 前，可以先开（或跟进）一条共建 Issue，列出三项锚点信息：
+1. **发起或加入 `[Model Co-build]` 共建 Issue**：在直接提交完整卡片 PR 前，可以先开（或跟进）一条共建 Issue，写明以下三项核心信息：
    - 本机实测的 CLI 基础事实（精确 model slug、支持的 effort/thinking 档位、沙箱机制，以及与 API 宣传口径的差异）。
    - 与现有模型卡的初步分工边界。
    - 3～5 个待跨项目、跨任务形态验证的关键问题。
-2. **用精简实测回帖即可参与**：不需要每人重写一张完整模型卡，只要在共建 Issue 下补充四项脱敏事实：
+2. **用精简实测回帖即可参与**：不需要每人重写一张完整卡片，只要在共建 Issue 下补充四项脱敏事实：
    - CLI 版本、精确启动命令与推理档位。
-   - 任务形态（定界编码、代码审查、并行拆解、UI/视觉、长程攻坚等）。
+   - 任务形态（边界清晰的编码、代码审查、并行拆解、UI/视觉、长程攻坚等）。
    - 实测强项与踩坑（注明是否可通过命令复现，或已在 2 场以上会话复现）。
    - 证实、细化或证伪了当前草案中的哪一条判断。
 3. **经多方交叉印证后沉淀为模型卡 PR**。
 
-### 模型卡 PR 自检标准
+### 卡片 PR 自检标准
 
-- **单卡自包含、互不耦合**：在 `references/<agent>-<model>.md` 新增单层模型卡，完整涵盖 Profile（擅长点与已观测到的失效模式）、Effort sizing、Briefing guardrails、Sandbox / CLI specifics 与 Auditing output。每张卡都必须能独立使用——协调者按 `SKILL.md` 派活时只需读**这一份文件**，不要跨文件写“复用另一张卡的启动/沙箱/审计规则”。
-- **同步入口与双语说明**：在 `SKILL.md` 的 `## Model profiles` 下仅补一行路由入口，并同步更新 `README.md` 与 `README.zh-CN.md`。
+- **双轴解耦、单卡自洽**：将模型特性（`references/models/<model>.md`：Profile、Effort sizing、Briefing guardrails、已实证 `Harness notes` 与 Auditing output）与 CLI 机制（`references/harnesses/<harness>.md`：Launch & effort syntax、Isolation modes、Sandbox / tool constraints）拆开维护。派活时主控仅需读取**对应 1 张模型卡 + 1 张 Harness 卡**，不跨模型卡或跨 Harness 卡互相引用。
+- **同步入口与双语说明**：在 `SKILL.md` 的 `## Models` 或 `## Harnesses` 下补一行路由入口，并同步更新 `README.md` 与 `README.zh-CN.md`。
 - **CLI 事实必须本机实测**：所有参数、model slug、权限动作名与沙箱边界都须来自本机 `--help`、探针或真实会话，避免照搬宣传页或凭空推测。
-- **如实标注边界、防过拟合**：区分已实测与未实测范围，保持精炼直白（单卡约 55～115 行、约 80 列英文，拒绝空泛黑话、单次实验专属词与穷举式命令黑名单），并保持 `herdr-core` 统一交互运行，不为单一 CLI 开 `-p` 一次性执行例外。
+- **如实标注边界、防过拟合**：明确写出已实证的 Harness 与任务形态，保持精炼直白（单卡约 50～100 行、约 80 列英文，拒绝空泛黑话与穷举式命令黑名单），并坚持通过 `herdr-core` 交互式运行，不因个别 CLI 例外放开 `-p` 一次性模式。
 - **过滤瞬态噪音**：不要写入临时 CLI 横幅、服务端瞬态断流/503 故障，以及个人订阅额度或价格假设。
 - **选择性采纳原则**：为保证 `herdr-orch` 长期保持精炼与高信噪比，维护者在合入前可能会结合多方实战对 PR 文案做精简改写（保留 `Co-authored-by` 署名，并公开说明取舍理由）。
 
@@ -93,5 +93,5 @@ Issue 的脱敏实战报告（Markdown 格式）。
 ## 3. 改进 `SKILL.md`（PR）
 
 - **重泛化性、防过拟合**：新增或修改的规则脱离触发它的具体项目、语言或单次事件后仍须成立；优先基于任务形态判断，避免僵硬的数值红线或绑定特定平台的策略。
-- **守住技能边界**：`SKILL.md` 聚焦编排判断；`hc` 命令细节留给 `herdr-core`，模型特性留给 `references/`。
+- **守住技能边界**：`SKILL.md` 聚焦编排判断；`hc` 命令细节留给 `herdr-core`，CLI 启动与沙箱机制留给 `references/harnesses/`，模型特性留给 `references/models/`。
 - **行文克制、文档同步**：`SKILL.md` 与 `references/` 保持简洁直白的英文（约 80 列），避免空泛黑话；核心规则变更时同步更新 `README.md` 与 `README.zh-CN.md`（中文力求信达雅，既去翻译腔又不损技术准确度）。
