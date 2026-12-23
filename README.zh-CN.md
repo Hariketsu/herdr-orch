@@ -48,7 +48,7 @@
 | `claude-opus-5-5` | 关键节点的跨厂商独立审查与架构把关 | `medium` | 适合高价值把关，不当日常批量编码主力 | [claude-opus-5-5.md](references/models/claude-opus-5-5.md) |
 | `gemini-4-neon` | 可维护的模块抽象、1M 长上下文跨仓整合分析、并行功能开发 | `high` | 偶发遗留测试桩或假实现；面向用户的界面/文档易带工程师腔；`xhigh` 边际收益低 | [gemini-4-neon.md](references/models/gemini-4-neon.md) |
 | `gemini-helium` | 1M 高效并行代码/日志审查、聚焦 Code Review、边界清晰的多文件实现 | `high`（初筛用 `medium`） | 低于 `high` 易漏边界条件；缺可执行校验易过早报完成；超长会话易漂移 | [gemini-helium.md](references/models/gemini-helium.md) |
-| `deepseek-v4.1-flash` | 并行代码/产物拆解、清单核验、聚焦 diff 静态审查 | `high` | 偏爱高频零碎 shell 试探（只读场景建议禁用 shell）；深层归纳偶有漏判或细节失实 | [deepseek-v4.1-flash.md](references/models/deepseek-v4.1-flash.md) |
+| `deepseek-v4.1-flash` | 1M 并行代码/产物拆解、清单核验、聚焦 diff 审查、有可执行门禁的定界编码 | `high` | 范围不清时易越界扫盘；复杂架构判断弱于旗舰模型；深层归纳偶有漏判或细节失实 | [deepseek-v4.1-flash.md](references/models/deepseek-v4.1-flash.md) |
 
 ## 前置条件
 

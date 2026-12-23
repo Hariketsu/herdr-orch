@@ -1,39 +1,47 @@
 # `deepseek-v4.1-flash`
 
-Fast, high-context worker well suited for parallel codebase or artifact
-extraction, checklist verification, and focused diff reviews.
+Fast, 1M-context multimodal (image+text) worker with parallel tool calling,
+well suited for parallel codebase or artifact extraction, checklist
+verification, focused diff reviews, and bounded coding or terminal tasks
+backed by runnable verification gates.
 
 ## Profile
 
-- **Strengths**: parallel source/artifact extraction across large trees,
-  structured checklist verification, and focused single-diff reviews with
-  `file:line` or offset citations.
+- **Strengths**: parallel tool calling and high-throughput source/artifact
+  extraction across large trees, structured checklist verification, focused
+  single-diff reviews with `file:line` or offset citations, and bounded
+  coding or terminal execution with clear verification commands.
 - **Failure modes to guard against**:
-  - *Chatty `bash` loops & over-exploration*: when `bash` is enabled, tends to
-    run dozens or hundreds of tiny sequential shell probes instead of batching
-    reads or stopping once evidence is sufficient.
+  - *Over-exploration & tool thrashing on vague scopes*: loosely bounded
+    briefs can still trigger wide scans or redundant tool loops unless target
+    paths and stop criteria are explicit.
   - *Factual slips & false negatives on deep synthesis*: across wide parallel
     extractions, can prematurely claim a symbol or table is absent or slip on
     low-level details—never treat its findings as final truth without
     independent cross-checking.
-  - *Unverified for bulk multi-file coding*: validated for extraction,
-    verification, and focused reviews; validate separately with runnable gates
-    in an isolated `git worktree` before relying on it for multi-file coding.
+  - *Trails frontier models on complex architecture & wide refactors*: keep
+    multi-module architecture design or subtle cross-system refactors on
+    stronger models, and watch for context drift in very large sessions.
 
 ## Effort sizing
 
-- **`low` / `medium`**: quick bounded lookups and small checklist passes.
-- **`high`** *(verified baseline)*: parallel extraction, structured
-  verification, and focused diff reviews.
+- **`low`**: quick bounded lookups, formatting, and small checklist passes.
+- **`high`** *(default)*: parallel extraction, structured verification,
+  focused diff reviews, and bounded coding (`medium` and `xhigh` map to
+  `high`).
+- **`max`**: harder multi-step debugging or long-horizon runs where `high`
+  stalls.
 - Avoid escalating effort as a substitute for narrowing scope or bounding
   target paths.
 
 ## Briefing guardrails
 
-- **Bound paths, items, and output size**: name the exact directories or
-  checklist items, list noisy paths to ignore, and cap report length—otherwise
-  it can wander through unbounded scans. Instruct it to batch independent reads
-  rather than running one micro-step per turn.
+- **Bound paths, items, and stop criteria**: name the exact directories or
+  checklist items, list noisy paths to ignore, and specify output format and
+  length caps—otherwise it can wander through unbounded scans.
+- **Require runnable verification for coding**: pair coding or terminal tasks
+  with exact build, lint, and test commands, and verify diffs and test
+  results independently.
 
 ## Auditing output
 

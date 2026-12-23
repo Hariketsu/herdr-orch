@@ -48,7 +48,7 @@ Each model card covers strengths, failure modes, effort sizing, brief guardrails
 | `claude-opus-5-5` | Selective cross-vendor code review and architectural critique | `medium` | High-leverage reviewer, not a bulk coding workhorse | [claude-opus-5-5.md](references/models/claude-opus-5-5.md) |
 | `gemini-4-neon` | Clean module abstractions, 1M cross-repo synthesis, parallel features | `high` | Leftover test fakes or stubs; engineer-heavy user-facing copy; diminishing returns on `xhigh` | [gemini-4-neon.md](references/models/gemini-4-neon.md) |
 | `gemini-helium` | Fast, token-efficient 1M parallel codebase/log audits, focused code review, bounded multi-file implementation | `high` (`medium` for indexing) | Missed edge cases below `high`; premature "looks good" without runnable checks; long-session drift | [gemini-helium.md](references/models/gemini-helium.md) |
-| `deepseek-v4.1-flash` | Parallel codebase/artifact extraction, checklist checks, focused diff review | `high` | Chatty sequential shell loops (disable shell in read-only mode); factual slips on deep synthesis | [deepseek-v4.1-flash.md](references/models/deepseek-v4.1-flash.md) |
+| `deepseek-v4.1-flash` | 1M parallel codebase/artifact extraction, checklist checks, focused diff review, bounded coding with runnable gates | `high` | Over-exploration on vague scopes; trails frontier models on complex architecture; factual slips on deep synthesis | [deepseek-v4.1-flash.md](references/models/deepseek-v4.1-flash.md) |
 
 ## Requirements
 

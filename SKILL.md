@@ -175,6 +175,7 @@ Read only the model card you are dispatching:
   window for parallel codebase/log audits, focused code review, and bounded
   multi-file implementation: see
   [references/models/gemini-helium.md](references/models/gemini-helium.md)
-- **`deepseek-v4.1-flash`** — parallel codebase/artifact extraction, checklist
-  verification, and focused diff reviews: see
+- **`deepseek-v4.1-flash`** — fast, 1M-context worker with parallel tool
+  calling for codebase/artifact extraction, checklist verification, focused
+  diff reviews, and bounded coding with runnable gates: see
   [references/models/deepseek-v4.1-flash.md](references/models/deepseek-v4.1-flash.md)
