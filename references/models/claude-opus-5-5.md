@@ -31,12 +31,6 @@ checkpoints rather than everyday bulk coding.
 - **Keep reviews scoped**: pin the commit range and target paths, and call out
   generated or noisy files to ignore.
 
-## Harness notes
-
-Verified harness: `agy` (primarily in best-effort read-only mode). If run on
-another harness (such as `pi` or `claude`), validate isolation and output
-collection separately.
-
 ## Auditing output
 
 In addition to verifying `git status` under best-effort read-only rules,

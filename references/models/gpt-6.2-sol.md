@@ -61,13 +61,6 @@ Match reasoning effort to risk rather than defaulting to the maximum:
   blocking; everything else is non-blocking advice. Filter out overfitting
   before applying any suggestion.
 
-## Harness notes
-
-Verified harness: `codex` (OS-enforced `-s read-only` pairs well with its
-strict static review and cross-repo fact-checking role). If dispatched through
-another harness (such as `pi`), validate tool behavior and isolation
-separately.
-
 ## Auditing output
 
 In addition to standard diff and test verification, check `gpt-6.2-sol` output

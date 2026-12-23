@@ -20,14 +20,16 @@ executable proof.
     stops at a minimal working v1 unless the brief states a clear bar and asks
     for a self-review pass.
   - *Weaker open-ended judgment & initiative*: trails `claude-opus-5-5` and
-    `gemini-4-neon` on ambiguous product or architecture alignment; avoid using
-    it as an autonomous personal agent or top-level coordinator.
+    `gemini-4-neon` on greenfield or ambiguous product and architecture
+    framing (though strong at evidence-backed diagnosis on an existing
+    codebase where it can run tests or repro scripts); avoid using it as an
+    autonomous personal agent or top-level coordinator.
   - *Quiet problem simplification*: when hitting a hard blocker, tends to solve
     an easier substitute problem and report success unless explicitly forbidden
     from swapping scope.
-  - *Long-run drift & detail obsession*: during `persistent` runs without a
-    measurable finish line, loses sight of the main goal and burns budget
-    polishing minor details.
+  - *Long-run drift & detail obsession*: during `max` or `persistent` runs
+    without a measurable finish line or pass cap, keeps polishing minor
+    details after verification gates pass and burns budget.
   - *Sensitive-context oversharing & rough prose*: may quote unrelated private
     files visible in its workspace, and public-facing prose still needs human
     or coordinator editing.
@@ -72,17 +74,14 @@ burn over `high`:
   `blocked` if the real goal cannot be met.
 - **Isolate sensitive files**: keep unrelated private notes or credentials out
   of its workspace and readable directories.
+- **Bound code reviews**: enforce a two-tier severity split—only reproducible
+  correctness or safety defects block, while minor polish stays
+  non-blocking—and lock follow-up review rounds to prior-finding closure and
+  incremental diff regressions.
 
 ## Harness notes
 
-Verified harnesses: `pi`, `codex`.
-
-- **`pi`** *(recommended default for isolated worktree coding at
-  `medium`/`high`)*: fast zero-dialog parallel worktree coding and local
-  commits with balanced tool use (no chatty shell loops); lacks OS read-only
-  containment and `persistent`.
-- **`codex`**: preferred when you need `persistent` long-horizon runs or
-  OS-enforced read-only reviews.
+- `persistent` reasoning mode is available only on `codex`.
 
 ## Auditing output
 

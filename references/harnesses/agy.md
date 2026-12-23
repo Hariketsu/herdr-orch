@@ -10,11 +10,17 @@ permission rules.
   and steerable inside `hc`.
 - Pin model and effort together with `--model <model>-<effort>` (check
   `agy models` for exact slugs on the host).
+- **Session resumption**: pass `-r <id>` / `--resume <id>` (alias for
+  `--conversation <id>`) to resume a finished worker's conversation with its
+  full prior context when follow-up iteration is needed instead of starting
+  cold.
 - **Startup handshake**: on startup, `agy` briefly reports `blocked, turn 0`
   (`auth`) while signing in, and a fresh directory (such as a new
   `git worktree`) triggers a one-time folder-trust dialog even with
-  `--dangerously-skip-permissions`. Inspect the screen, confirm trust with
-  `enter` if prompted, and verify the `>` prompt is ready before `hc send`.
+  `--dangerously-skip-permissions` (`agy` CLI's `trustedWorkspaces` matches
+  exact paths with no parent-folder or worktree inheritance). Inspect the
+  screen, confirm trust with `enter` if prompted, and verify the `>` prompt is
+  ready before `hc send`.
 - **Transient `blocked` states**: if `hc` reports `blocked` later (startup
   notices or brief permission transitions), read the screen before sending
   keys or restarting—the worker may already be running normally.

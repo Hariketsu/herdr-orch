@@ -7,7 +7,7 @@ description: >-
   whenever delegating substantial coding, reverse-TDD test authoring,
   large-repo triage, multi-file conflict resolution, or independent code review
   to a worker agent, or whenever the user mentions dispatching Codex, Astra,
-  Opus, Neon, Hydrogen, DeepSeek, pairing models, or running a worker via
+  Opus, Neon, Helium, DeepSeek, pairing models, or running a worker via
   herdr-core.
 ---
 
@@ -33,7 +33,9 @@ that overhead, and match task shape to worker tier:
     (or vice versa).
   - *Read-only triage & verification*: large-repo or long-log indexing, static
     cross-repo fact-checking, and independent code review after your own
-    implementation.
+    implementation. Dispatch a separate scouting worker only when its findings
+    are needed to decide the task split or lock shared contracts—otherwise let
+    coding workers read their own slice instead of reading files twice.
 - **Keep with the coordinator**: small edits (a few dozen lines), open-ended
   product or top-level architecture alignment, visual/design direction and
   final visual review, tightly coupled exploratory iteration, and all
@@ -56,10 +58,13 @@ workers against stale assumptions.
 Put the brief in a local file and point the worker to it with a short message.
 Keep briefs launcher-agnostic—do not hardcode one CLI's file-read tool or
 callback command; follow the target harness card for reading external
-paths/diffs and collecting output. Cover:
+paths/diffs and collecting output. When handing off prior worker output, pass
+exact references (commit hashes, diff files, or saved report paths) instead of
+paraphrasing them. Cover:
 
-- **Goal and verified context**: what to achieve and the exact contracts it
-  must preserve.
+- **Goal, verified context, and unknowns**: what to achieve, the exact
+  contracts to preserve, and any unverified unknowns stated explicitly so the
+  worker does not invent workarounds.
 - **Allowed scope**: the specific files or directories the worker may touch, so
   it does not drift into adjacent refactors. For read-only reviews, pin the
   commit range and note noisy paths to ignore (generated assets, lockfiles,
@@ -74,6 +79,8 @@ paths/diffs and collecting output. Cover:
   workers tend to hack around blockers or weaken tests.
 - **Delivery and limits**: whether local commits are expected, and what stays
   off-limits (pushing, external write commands, subagents, or editing drafts).
+  Require workers to finish all edits and local commits before reporting done
+  and to stop once reported.
 
 ## Workspace and git boundaries
 
@@ -115,22 +122,29 @@ collide with each other:
    diff (checking for scope creep, damaged comments, and model-specific traps
    from the model card), and run full tests plus repository guards yourself
    (or on the build machine).
-4. **Filter review findings**: when using a worker as a reviewer, triage its
-   comments before acting—separate real, reproducible defects from pedantic
-   overfitting, and summarize the trade-offs for the user.
+4. **Verify across slices and filter findings**: for parallel multi-worker
+   builds, prefer one shared verifier checking cross-slice seams, dependent
+   callers, and external contracts over 1:1 reviewers, and keep roles strict—the
+   verifier reports and the author fixes. Triage review comments before acting,
+   separating reproducible defects from pedantic overfitting, and summarize the
+   trade-offs for the user.
 5. **Cap iterations at two rounds**: if rework or review still does not
    converge after two rounds, stop and escalate to the user with concrete
    options rather than looping.
-6. **Clean up**: terminate finished workers and remove any temporary worktrees
-   once verified.
+6. **Manage lifecycle and clean up**: keep workers alive (or resume them) while
+   follow-up rounds remain likely rather than killing them prematurely. Once
+   verified, terminate finished workers *before* removing their temporary
+   worktrees.
 
 ## Harnesses
 
-Read the harness card for the worker CLI you are launching:
+Choose a harness by isolation needs, harness-only features, and provider
+availability, then read its card before launching:
 
-- **Pi (`pi`)** — fast zero-dialog startup, frictionless worktree coding and
-  local commits, multi-provider routing, and tool-level read-only filtering
-  (no OS sandbox): see [references/harnesses/pi.md](references/harnesses/pi.md)
+- **Pi (`pi`)** — model- and provider-agnostic CLI with fast zero-dialog
+  startup, frictionless worktree coding and local commits, and tool-level
+  read-only filtering (no OS sandbox): see
+  [references/harnesses/pi.md](references/harnesses/pi.md)
 - **Codex (`codex`)** — OS-enforced read-only sandbox (`-s read-only`) and
   Codex-only reasoning tiers such as `persistent`: see
   [references/harnesses/codex.md](references/harnesses/codex.md)
@@ -140,30 +154,27 @@ Read the harness card for the worker CLI you are launching:
 
 ## Models
 
-Read only the model card you are dispatching (check its `Harness notes` for
-verified combinations):
+Read only the model card you are dispatching:
 
-- **`gpt-6.3-astra`** *(verified: `pi`, `codex`)* — high-capability
-  engineering, visual/UI/3D builds with screenshot self-checks, low-noise code
-  review, and long-horizon `persistent` runs (Codex) or fast parallel worktree
-  coding (Pi): see
+- **`gpt-6.3-astra`** — high-capability engineering, visual/UI/3D builds with
+  screenshot self-checks, low-noise code review, parallel worktree coding, and
+  long-horizon runs with measurable finish lines: see
   [references/models/gpt-6.3-astra.md](references/models/gpt-6.3-astra.md)
-- **`gpt-6.2-sol`** *(verified: `codex`)* — static cross-repo fact-checking,
-  reverse-TDD red-phase test authoring, multi-file rebases, independent code
-  review, and contract-locked protocol/algorithm modules: see
+- **`gpt-6.2-sol`** — static cross-repo fact-checking, reverse-TDD red-phase
+  test authoring, multi-file rebases, independent code review, and
+  contract-locked protocol/algorithm modules: see
   [references/models/gpt-6.2-sol.md](references/models/gpt-6.2-sol.md)
-- **`claude-opus-5-5`** *(verified: `agy`)* — selective cross-vendor code
-  review, design trade-offs, and architectural critique for high-stakes
-  checkpoints: see
+- **`claude-opus-5-5`** — selective cross-vendor code review, design
+  trade-offs, and architectural critique for high-stakes checkpoints: see
   [references/models/claude-opus-5-5.md](references/models/claude-opus-5-5.md)
-- **`gemini-4-neon`** *(verified: `agy`)* — parallel engineering modules
-  requiring clean abstractions and long-term maintainability, large-context
-  cross-repo refactors, and deep structural reviews: see
+- **`gemini-4-neon`** — parallel engineering modules requiring clean
+  abstractions and long-term maintainability, large-context cross-repo
+  refactors, and deep structural reviews: see
   [references/models/gemini-4-neon.md](references/models/gemini-4-neon.md)
-- **`gemini-4-hydrogen`** *(verified: `agy`)* — fast, lower-cost execution
-  with a 1M context window for large-repo/log triage, well-patterned
-  boilerplate or test batches, and short single-goal fixes: see
-  [references/models/gemini-4-hydrogen.md](references/models/gemini-4-hydrogen.md)
-- **`deepseek-v4.1-flash`** *(verified: `pi`)* — parallel codebase/artifact
-  extraction, checklist verification, and focused diff reviews: see
+- **`gemini-helium`** — fast, token-efficient execution with a 1M context
+  window for parallel codebase/log audits, focused code review, and bounded
+  multi-file implementation: see
+  [references/models/gemini-helium.md](references/models/gemini-helium.md)
+- **`deepseek-v4.1-flash`** — parallel codebase/artifact extraction, checklist
+  verification, and focused diff reviews: see
   [references/models/deepseek-v4.1-flash.md](references/models/deepseek-v4.1-flash.md)

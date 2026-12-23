@@ -35,11 +35,6 @@ extraction, checklist verification, and focused diff reviews.
   it can wander through unbounded scans. Instruct it to batch independent reads
   rather than running one micro-step per turn.
 
-## Harness notes
-
-Verified harness: `pi` (strip shell access in read-only mode to curb runaway
-sequential shell probes).
-
 ## Auditing output
 
 Before acting on findings from `deepseek-v4.1-flash`:

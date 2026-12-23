@@ -11,9 +11,9 @@
 基于 [`herdr-core`](https://github.com/herdrdev/herdr-core)（`hc`）的多 Agent 编排技能，用于在主会话里调度 Codex、Antigravity CLI 和 Pi 等外部编码 Worker。`herdr-core` 负责终端操控本身，`herdr-orch` 负责拆活分工、worktree 与沙箱隔离，以及合并前的独立验收。
 
 - **判断留在主控**：把边界清晰的模块实现、反向 TDD 红灯测试、代码/日志拆解、多文件变基和独立代码审查派给 Worker；小改动、顶层架构、视觉方向和对外文案留在主会话自己做。
-- **简报基于已核实的事实**：派活前先查清源码和上游现状，写明允许修改的文件范围和完整测试命令，并给 Worker 明确的 `blocked` 退出通道，避免为了跑绿而削弱测试。
+- **简报以事实为据**：派活前先查清源码与上游现状，未核实处如实标出，上游产出直接传 commit hash、diff 或报告路径而非二手转述，并留好 `blocked` 退出通道，避免 Worker 为了跑绿而削弱测试。
 - **严格隔离工作区**：审查和拆解走只读边界；编码与变基一律在独立 `git worktree` 分支里做。推送分支与外部写操作始终归主控。
-- **自己读真实 diff 验收**：不轻信口头汇报，也不凭 `--stat` 与测试绿灯直接放行；通读核心改动并复跑全量门禁，返工或审查最多两轮。
+- **自己读真实 diff 验收**：不轻信口头汇报，也不凭 `--stat` 与测试绿灯直接放行；并行开发配一名共享跨片验收者（验收只报问题、作者负责改），主控通读核心改动并复跑全量门禁，返工或审查最多两轮。
 
 ![herdr-orch 在 Herdr App 中以子代理树调度 Codex、Pi 与 Opus 协作](docs/media/herdr-orch-demo.webp)
 
@@ -33,22 +33,22 @@
 
 | Harness | 适用场景 | 隔离机制 | 卡片 |
 | --- | --- | --- | --- |
-| **Pi (`pi`)** | 零弹窗秒启动、多路隔离 `git worktree` 并行编码与提交、多供应商路由，或工具级裁剪只读 | 工具白名单/黑名单（`--tools` / `--exclude-tools`），无 OS 级沙箱 | [pi.md](references/harnesses/pi.md) |
+| **Pi (`pi`)** | 接入任意已配置的供应商与模型，零弹窗秒启动，适合并行 `git worktree` 编码提交或工具级只读裁剪 | 工具白名单/黑名单（`--tools` / `--exclude-tools`），无 OS 级沙箱 | [pi.md](references/harnesses/pi.md) |
 | **Codex (`codex`)** | 需要 OS 强制只读隔离的审查，或 Codex 独占的 `persistent` 长程档位 | OS 级 Seatbelt / Landlock（`-s read-only` / `-s workspace-write`） | [codex.md](references/harnesses/codex.md) |
 | **Antigravity (`agy`)** | 调度 Antigravity 托管模型，带原生文件工具 | 会话级 `--settings` `deny`（只读仅属软约束）或 `--sandbox` | [agy.md](references/harnesses/agy.md) |
 
 ## 模型卡
 
-每张模型卡聚焦模型本身的能力边界、常见失误、思考档位、简报护栏、已实证 Harness 差异与验收要点：
+每张模型卡聚焦模型本身的能力边界、常见失误、思考档位、简报护栏与验收要点：
 
-| 模型 | 已实证 Harness | 适合做的事 | 默认档位 | 需要注意的坑 | 模型卡 |
-| --- | --- | --- | --- | --- | --- |
-| `gpt-6.3-astra` | `pi`、`codex` | 高难度工程实现、并行 worktree 编码（`pi`）、带截图自检的 UI/3D、低噪音审查、有明确终点的 `persistent` 攻坚（`codex`） | `medium`（卡壳升 `high`） | 不给明确标杆容易止步于 v1；遇阻易悄悄简化问题；开放式判断弱于 Opus / Neon | [gpt-6.3-astra.md](references/models/gpt-6.3-astra.md) |
-| `gpt-6.2-sol` | `codex` | 跨仓静态核对、反向 TDD 红灯测试、多文件 rebase、严苛抓虫审查 | `medium` / `high` | 顺手越界重构、把单次测试假设写死进实现、对外表达生硬 | [gpt-6.2-sol.md](references/models/gpt-6.2-sol.md) |
-| `claude-opus-5-5` | `agy` | 关键节点的跨厂商独立审查与架构把关 | `medium` | 适合高价值把关，不当日常批量编码主力 | [claude-opus-5-5.md](references/models/claude-opus-5-5.md) |
-| `gemini-4-neon` | `agy` | 可维护的模块抽象、1M 长上下文跨仓整合分析、并行功能开发 | `high` | 偶发遗留测试桩或假实现；`xhigh` 边际收益低 | [gemini-4-neon.md](references/models/gemini-4-neon.md) |
-| `gemini-4-hydrogen` | `agy` | 1M 低成本大仓/日志初筛、模式明确的批量测试或模板代码、短平快修复 | `high`（初筛用 `medium`） | 缺可执行校验容易过早报完成；超长多轮会话容易退化 | [gemini-4-hydrogen.md](references/models/gemini-4-hydrogen.md) |
-| `deepseek-v4.1-flash` | `pi` | 并行代码/产物拆解、清单核验、聚焦 diff 静态审查 | `high` | 偏爱高频零碎 shell 试探（只读场景建议禁用 shell）；深层归纳偶有漏判或细节失实 | [deepseek-v4.1-flash.md](references/models/deepseek-v4.1-flash.md) |
+| 模型 | 适合做的事 | 默认档位 | 需要注意的坑 | 模型卡 |
+| --- | --- | --- | --- | --- |
+| `gpt-6.3-astra` | 高难度工程实现、并行 worktree 编码、带截图自检的 UI/3D、低噪音审查、有明确终点的长程攻坚 | `medium`（卡壳升 `high`） | 不给明确标杆容易止步于 v1；遇阻易悄悄简化问题；从零搭架子的开放式判断弱于 Opus / Neon | [gpt-6.3-astra.md](references/models/gpt-6.3-astra.md) |
+| `gpt-6.2-sol` | 跨仓静态核对、反向 TDD 红灯测试、多文件 rebase、严苛抓虫审查 | `medium` / `high` | 顺手越界重构、把单次测试假设写死进实现、对外表达生硬 | [gpt-6.2-sol.md](references/models/gpt-6.2-sol.md) |
+| `claude-opus-5-5` | 关键节点的跨厂商独立审查与架构把关 | `medium` | 适合高价值把关，不当日常批量编码主力 | [claude-opus-5-5.md](references/models/claude-opus-5-5.md) |
+| `gemini-4-neon` | 可维护的模块抽象、1M 长上下文跨仓整合分析、并行功能开发 | `high` | 偶发遗留测试桩或假实现；面向用户的界面/文档易带工程师腔；`xhigh` 边际收益低 | [gemini-4-neon.md](references/models/gemini-4-neon.md) |
+| `gemini-helium` | 1M 高效并行代码/日志审查、聚焦 Code Review、边界清晰的多文件实现 | `high`（初筛用 `medium`） | 低于 `high` 易漏边界条件；缺可执行校验易过早报完成；超长会话易漂移 | [gemini-helium.md](references/models/gemini-helium.md) |
+| `deepseek-v4.1-flash` | 并行代码/产物拆解、清单核验、聚焦 diff 静态审查 | `high` | 偏爱高频零碎 shell 试探（只读场景建议禁用 shell）；深层归纳偶有漏判或细节失实 | [deepseek-v4.1-flash.md](references/models/deepseek-v4.1-flash.md) |
 
 ## 前置条件
 
@@ -80,7 +80,7 @@ npx skills add /path/to/herdr-orch
 实现跑绿后再派 Opus 做一轮只读审查，最后把 diff 汇总给我。
 
 # 不动工作区的并行只读拆解与日志初筛
-/herdr-orch 派只读 Pi 列出 computeTotal() 的所有调用点，同时派 Hydrogen
+/herdr-orch 派只读 Pi 列出 computeTotal() 的所有调用点，同时派 Helium
 汇总这份 CI 失败日志。
 
 # 独立 worktree 多文件变基与全量验收
@@ -102,8 +102,8 @@ herdr-orch/
 │   └── models/                        # 模型画像、简报护栏与验收要点
 │       ├── claude-opus-5-5.md
 │       ├── deepseek-v4.1-flash.md
-│       ├── gemini-4-hydrogen.md
 │       ├── gemini-4-neon.md
+│       ├── gemini-helium.md
 │       ├── gpt-6.2-sol.md
 │       └── gpt-6.3-astra.md
 ├── docs/media/herdr-orch-demo.webp    # README 宣传动图

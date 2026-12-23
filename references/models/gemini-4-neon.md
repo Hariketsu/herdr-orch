@@ -22,6 +22,9 @@ and human readability; reserve higher effort tiers for genuinely complex logic.
     typography and spacing.
   - *Long-thread audit fatigue*: over very long sessions, can slip into
     accepting green test summaries instead of checking every integration seam.
+  - *Engineer-heavy user-facing copy*: tends to inject verbose technical
+    caveats or parenthetical explanations into UI labels and end-user docs
+    unless explicitly told to keep copy concise and user-facing.
 
 ## Effort sizing
 
@@ -45,11 +48,6 @@ and human readability; reserve higher effort tiers for genuinely complex logic.
 - **Bound code reviews**: enforce a two-tier severity split (reproducible
   correctness/safety defects vs. non-blocking advice) so deep reviews stay
   actionable instead of inflating token spend.
-
-## Harness notes
-
-Verified harness: `agy`. If dispatched via another harness, validate tool
-behavior and sandbox isolation separately.
 
 ## Auditing output
 
