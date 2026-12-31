@@ -3,12 +3,12 @@
 [![GitHub release](https://img.shields.io/github/v/release/Hariketsu/herdr-orch)](https://github.com/Hariketsu/herdr-orch/releases)
 [![Last commit](https://img.shields.io/github/last-commit/Hariketsu/herdr-orch)](https://github.com/Hariketsu/herdr-orch/commits/main)
 [![Built on herdr-core](https://img.shields.io/badge/built_on-herdr--core-181717)](https://github.com/herdrdev/herdr-core)
-[![Workers](https://img.shields.io/badge/workers-Codex_%7C_Antigravity_%7C_Pi-2563eb)](#cli-底座harness)
+[![Workers](https://img.shields.io/badge/workers-Codex_%7C_Antigravity_%7C_Pi_%7C_Hermes-2563eb)](#cli-底座harness)
 [![License](https://img.shields.io/github/license/Hariketsu/herdr-orch)](LICENSE)
 
 [English](README.md) | 简体中文
 
-基于 [`herdr-core`](https://github.com/herdrdev/herdr-core)（`hc`）的多 Agent 编排技能，用于在主会话里调度 Codex、Antigravity CLI 和 Pi 等外部编码 Worker。`herdr-core` 负责终端操控本身，`herdr-orch` 负责拆活分工、worktree 与沙箱隔离，以及合并前的独立验收。
+基于 [`herdr-core`](https://github.com/herdrdev/herdr-core)（`hc`）的多 Agent 编排技能，用于在主会话里调度 Codex、Antigravity CLI、Pi 和 Hermes 等外部编码 Worker。`herdr-core` 负责终端操控本身，`herdr-orch` 负责拆活分工、worktree 与沙箱隔离，以及合并前的独立验收。
 
 - **判断留在主控**：把边界清晰的模块实现、反向 TDD 红灯测试、代码/日志拆解、多文件变基和独立代码审查派给 Worker；小改动、顶层架构、视觉方向和对外文案留在主会话自己做。
 - **简报以事实为据**：派活前先查清源码与上游现状，未核实处如实标出，上游产出直接传 commit hash、diff 或报告路径而非二手转述，并留好 `blocked` 退出通道，避免 Worker 为了跑绿而削弱测试。
@@ -33,6 +33,7 @@
 
 | Harness | 适用场景 | 隔离机制 | 卡片 |
 | --- | --- | --- | --- |
+| **Hermes Agent (`hermes`)** | 交互式主控或 Worker；仅经本地桩验证 | 可选配置档案与工具集；无 OS 级沙箱 | [hermes.md](references/harnesses/hermes.md) |
 | **Pi (`pi`)** | 接入任意已配置的供应商与模型，零弹窗秒启动，适合并行 `git worktree` 编码提交或工具级只读裁剪 | 工具白名单/黑名单（`--tools` / `--exclude-tools`），无 OS 级沙箱 | [pi.md](references/harnesses/pi.md) |
 | **Codex (`codex`)** | 需要 OS 强制只读隔离的审查，或 Codex 独占的 `persistent` 长程档位 | OS 级 Seatbelt / Landlock（`-s read-only` / `-s workspace-write`） | [codex.md](references/harnesses/codex.md) |
 | **Antigravity (`agy`)** | 调度 Antigravity 托管模型，带原生文件工具 | 会话级 `--settings` `deny`（只读仅属软约束）或 `--sandbox` | [agy.md](references/harnesses/agy.md) |
@@ -56,7 +57,7 @@
 | --- | --- |
 | [`herdr-core`](https://github.com/herdrdev/herdr-core)（`hc`）及其 `herdr-core` 技能 | `0.1.23` |
 | [Herdr App](https://github.com/herdrdev/herdr-app)（可选，用于实时子代理树与 diff 视图） | `0.1.21` |
-| Worker CLI（按需安装任意组合） | `codex` `0.177.4`、`agy` `1.5.31`、`pi` `1.10.0` |
+| Worker CLI（按需安装任意组合） | `codex` `0.177.4`、`agy` `1.5.31`、`pi` `1.10.0`；`hermes` `1.1.2`（仅本地桩验证） |
 
 ## 安装
 
@@ -98,6 +99,7 @@ herdr-orch/
 │   ├── harnesses/                     # Worker CLI 启动、隔离与工具约束
 │   │   ├── agy.md
 │   │   ├── codex.md
+│   │   ├── hermes.md
 │   │   └── pi.md
 │   └── models/                        # 模型画像、简报护栏与验收要点
 │       ├── claude-opus-5-5.md

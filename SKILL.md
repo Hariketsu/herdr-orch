@@ -141,6 +141,9 @@ collide with each other:
 Choose a harness by isolation needs, harness-only features, and provider
 availability, then read its card before launching:
 
+- **Hermes Agent (`hermes`)** — interactive coordinator or worker with
+  profile and toolset selection; local fixture only: see
+  [references/harnesses/hermes.md](references/harnesses/hermes.md)
 - **Pi (`pi`)** — model- and provider-agnostic CLI with fast zero-dialog
   startup, frictionless worktree coding and local commits, and tool-level
   read-only filtering (no OS sandbox): see
