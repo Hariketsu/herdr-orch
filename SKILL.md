@@ -1,13 +1,14 @@
 ---
 name: herdr-orch
 description: >-
-  Orchestrates external coding agents (such as Codex, Antigravity CLI, and Pi
-  workers) through herdr-core with clear delegation boundaries, git worktree
+  Orchestrates external coding agents (such as Codex, Claude Code,
+  Antigravity CLI, and Pi workers) through herdr-core with clear delegation
+  boundaries, git worktree
   isolation, model-specific guardrails, and independent verification. Use
   whenever delegating substantial coding, reverse-TDD test authoring,
   large-repo triage, multi-file conflict resolution, or independent code review
-  to a worker agent, or whenever the user mentions dispatching Codex, Astra,
-  Opus, Neon, Helium, DeepSeek, pairing models, or running a worker via
+  to a worker agent, or whenever the user mentions dispatching Claude Code,
+  Codex, Astra, Opus, Neon, Helium, DeepSeek, pairing models, or running a worker via
   herdr-core.
 ---
 
@@ -141,6 +142,9 @@ collide with each other:
 Choose a harness by isolation needs, harness-only features, and provider
 availability, then read its card before launching:
 
+- **Claude Code (`claude`)** — native interactive Claude CLI with manual
+  permissions; fixture-tested, not yet live-model verified: see
+  [references/harnesses/claude-code.md](references/harnesses/claude-code.md)
 - **Pi (`pi`)** — model- and provider-agnostic CLI with fast zero-dialog
   startup, frictionless worktree coding and local commits, and tool-level
   read-only filtering (no OS sandbox): see

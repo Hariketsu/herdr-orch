@@ -3,12 +3,12 @@
 [![GitHub release](https://img.shields.io/github/v/release/Hariketsu/herdr-orch)](https://github.com/Hariketsu/herdr-orch/releases)
 [![Last commit](https://img.shields.io/github/last-commit/Hariketsu/herdr-orch)](https://github.com/Hariketsu/herdr-orch/commits/main)
 [![Built on herdr-core](https://img.shields.io/badge/built_on-herdr--core-181717)](https://github.com/herdrdev/herdr-core)
-[![Workers](https://img.shields.io/badge/workers-Codex_%7C_Antigravity_%7C_Pi-2563eb)](#harnesses)
+[![Workers](https://img.shields.io/badge/workers-Codex_%7C_Claude_Code_%7C_Antigravity_%7C_Pi-2563eb)](#harnesses)
 [![License](https://img.shields.io/github/license/Hariketsu/herdr-orch)](LICENSE)
 
 English | [简体中文](README.zh-CN.md)
 
-An agent skill on top of [`herdr-core`](https://github.com/herdrdev/herdr-core) (`hc`) for coordinating external coding workers—Codex, Antigravity CLI, and Pi—from one main session. `herdr-core` handles terminal mechanics; `herdr-orch` handles who gets what work, how worktrees and sandboxes stay isolated, and how outputs get audited before anything lands.
+An agent skill on top of [`herdr-core`](https://github.com/herdrdev/herdr-core) (`hc`) for coordinating external coding workers—Codex, Claude Code, Antigravity CLI, and Pi—from one main session. `herdr-core` handles terminal mechanics; `herdr-orch` handles who gets what work, how worktrees and sandboxes stay isolated, and how outputs get audited before anything lands.
 
 - **Keep judgment with the coordinator**: delegate bounded modules, reverse-TDD red tests, repo/log extraction, multi-file rebases, and independent code review; keep small edits, architecture alignment, visual direction, and human-facing writing in the main session.
 - **Brief from verified code**: check current files and upstream state before writing a brief, state unknowns explicitly, pass prior outputs by reference (commit hashes, diffs, report paths), and give workers an explicit `blocked` exit so they stop instead of weakening tests.
@@ -33,6 +33,7 @@ Models and worker CLIs are decoupled along two axes. Before launching a worker, 
 
 | Harness | Pick when | Isolation | Card |
 | --- | --- | --- | --- |
+| **Claude Code (`claude`)** | Native interactive Claude CLI; fixture-tested, not live-model verified | Manual approvals; tool filtering, no OS containment | [claude-code.md](references/harnesses/claude-code.md) |
 | **Pi (`pi`)** | Any configured provider/model with zero-dialog startup, parallel `git worktree` coding/commits, or tool-filtered read-only runs | Tool-level (`--tools` / `--exclude-tools`); no OS sandbox | [pi.md](references/harnesses/pi.md) |
 | **Codex (`codex`)** | OS-enforced read-only reviews or Codex-only reasoning tiers (`persistent`) | OS Seatbelt / Landlock (`-s read-only` / `-s workspace-write`) | [codex.md](references/harnesses/codex.md) |
 | **Antigravity (`agy`)** | Antigravity-hosted models with native file tools | Session-scoped `--settings` `deny` (best-effort read-only) or `--sandbox` | [agy.md](references/harnesses/agy.md) |
@@ -56,7 +57,7 @@ Each model card covers strengths, failure modes, effort sizing, brief guardrails
 | --- | --- |
 | [`herdr-core`](https://github.com/herdrdev/herdr-core) (`hc`) + `herdr-core` skill | `0.1.23` |
 | [Herdr App](https://github.com/herdrdev/herdr-app) *(optional — live sub-agent tree & diff view)* | `0.1.21` |
-| Worker CLIs *(install any combination you use)* | `codex` `0.177.4`, `agy` `1.5.31`, `pi` `1.10.0` |
+| Worker CLIs *(install any combination you use)* | `codex` `0.177.4`, `agy` `1.5.31`, `pi` `1.10.0`; `claude` `2.1.358` (local fixture only) |
 
 ## Install
 
@@ -98,6 +99,7 @@ herdr-orch/
 ├── references/
 │   ├── harnesses/                     # Worker CLI launch, isolation & tool rules
 │   │   ├── agy.md
+│   │   ├── claude-code.md
 │   │   ├── codex.md
 │   │   └── pi.md
 │   └── models/                        # Model behavior, guardrails & audit checks
